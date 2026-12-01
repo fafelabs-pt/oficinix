@@ -2,470 +2,183 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Oficinix</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oficinix · A gestão da sua oficina, simples e no telemóvel</title>
+<meta name="description" content="Revisões por tempo ou km, orçamentos com fotos, área do cliente e página pública com marcações por WhatsApp. Para oficinas e profissionais do automóvel.">
+<link rel="icon" href="logo.svg">
 <style>
-:root{--cor:#e8590c;--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#e4e7ec;--ok:#1f9d55;--av:#e0a100;--mau:#d92d20;--r:16px}
-@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--tx:#eef1f6;--mut:#9aa4b5;--bd:#2b3240}}
-*{box-sizing:border-box}html,body{margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-button,input,select,textarea{font:inherit;color:inherit}
-header.top{position:sticky;top:0;z-index:5;background:var(--cor);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
-.logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
-.logo img{width:100%;height:100%;object-fit:cover}
-header.top h1{font-size:1.05rem;margin:0;flex:1;line-height:1.15}
-header.top small{display:block;opacity:1;color:#fff;font-weight:400;font-size:.72rem}
-.net{font-size:.72rem;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.2);white-space:nowrap}
-.net.off{background:#111;color:#ffd}
-nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.bar button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:.7rem;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-nav.bar button span{font-size:1.3rem}
-nav.bar button.on{color:var(--cor);font-weight:700}
-main{max-width:1000px;margin:0 auto;padding:14px}
-h2{margin:6px 0 12px;font-size:1.2rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px}
-.grid{display:grid;gap:10px}
-.g3{grid-template-columns:repeat(3,1fr)}
-.stat{text-align:center;padding:12px 6px}.stat b{display:block;font-size:1.7rem}.stat small{color:var(--mut)}
-.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--cor);color:#fff;text-decoration:none;display:inline-block;font-size:.9rem}
-.btn.sec{background:transparent;color:var(--cor);border:2px solid var(--cor)}
-.btn.gh{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
-.btn.sm{padding:7px 11px;font-size:.8rem}.btn.red{background:var(--mau)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.item{display:flex;gap:12px;align-items:center}
-.item .mat{font-weight:800;letter-spacing:.5px;background:#fff;color:#111;border:2px solid #1b3a8a;border-radius:6px;padding:2px 8px;font-size:.85rem;white-space:nowrap}
-.item .inf{flex:1;min-width:0}.item .inf b{display:block}.item .inf small{display:block}
-small,.mut{color:var(--mut)}
-.pill{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
-.pill.ok{background:var(--ok)}.pill.av{background:var(--av)}.pill.mau{background:var(--mau)}
-label{display:block;font-size:.8rem;font-weight:600;margin:10px 0 3px;color:var(--mut)}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
-.modal>div{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-@media(min-width:700px){.modal{align-items:center}.modal>div{border-radius:22px}}
-.ring{width:150px;height:150px;margin:6px auto;display:block}
-.bar2{height:10px;background:var(--bd);border-radius:9px;overflow:hidden;margin:4px 0 8px}.bar2 i{display:block;height:100%;background:var(--cor)}
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:.85rem;max-width:90%}
-.empty{text-align:center;padding:26px 10px;color:var(--mut)}
-.swatch{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.swatch.on{border-color:var(--tx)}
-.pill.cz{background:#667085}.pill.az{background:#1c7ed6}
-.chip{border:1px solid var(--bd);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer}.chip.on{background:var(--cor);color:#fff;border-color:var(--cor)}
-.ln{display:grid;grid-template-columns:1fr 62px 84px 30px;gap:6px;margin:6px 0;align-items:center}
-.ln .d{grid-column:1/-1}.ln input,.ln select{padding:8px}
-.tot{text-align:right;font-size:.95rem}.tot b{font-size:1.2rem}
-.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
-.fotos figure{margin:0;position:relative}.fotos img{width:100%;height:96px;object-fit:cover;border-radius:10px;border:3px solid var(--bd)}
-.fotos figure.old img{border-color:var(--mau)}.fotos figure.new img{border-color:var(--ok)}
-.fotos figcaption{font-size:.7rem;text-align:center;font-weight:700}
-.fotos button{position:absolute;top:3px;right:3px;border:0;background:rgba(0,0,0,.65);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
-.par{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.par img{width:100%;border-radius:10px;height:130px;object-fit:cover}.par small{display:block;text-align:center;font-weight:700}
-.g4{grid-template-columns:repeat(2,1fr)}
-.menu{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:700}.menu span{font-size:1.6rem}
-.pub{border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;background:var(--card)}.pub .hd{background:var(--cor);color:#fff;padding:18px 14px;text-align:center}
-@media(min-width:900px){
- .g4{grid-template-columns:repeat(4,1fr)}
- body{padding-bottom:0;padding-left:210px}
- nav.bar{top:0;bottom:auto;right:auto;width:210px;height:100vh;flex-direction:column;border-top:0;border-right:1px solid var(--bd);padding:80px 10px 10px;gap:4px}
- nav.bar button{flex:0;flex-direction:row;gap:10px;font-size:.95rem;padding:11px 14px;border-radius:12px;justify-content:flex-start}
- nav.bar button.on{background:var(--bg)}
- header.top{margin-left:-210px;padding-left:226px}
- .toast{bottom:24px}
-}
+:root{--cor:#e8590c;--cor2:#ff8a3d;--nav:#14213d;--tx:#1f2937;--mut:#6b7280;--bd:#e5e7eb;--bg:#fff;--soft:#fff7f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);line-height:1.5}
+a{color:inherit}
+.w{max-width:1040px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.nv{display:flex;align-items:center;justify-content:space-between;height:60px}
+.mk{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.25rem;color:var(--nav)}
+.mk img{width:34px;height:34px;display:block}.mk b{color:var(--cor)}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.pri{background:var(--cor);color:#fff}.pri:hover{background:#cf4f0a}
+.sec{background:#fff;color:var(--nav);border:2px solid var(--bd)}
+.sm{padding:8px 14px;font-size:.92rem}
+.hero{background:linear-gradient(180deg,var(--soft),#fff);padding:44px 0 36px}
+.hero .w{display:grid;gap:30px}
+h1{font-size:clamp(1.9rem,6.4vw,3.1rem);line-height:1.12;margin:0 0 14px;color:var(--nav);letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--cor)}
+.lead{font-size:1.1rem;color:#374151;margin:0 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.nota{color:var(--mut);font-size:.85rem;margin-top:12px}
+.tel{justify-self:center;width:min(300px,86vw);background:var(--nav);border-radius:34px;padding:12px;box-shadow:0 24px 50px rgba(20,33,61,.25)}
+.tel .ec{background:#fff;border-radius:24px;overflow:hidden}
+.tel .tp{background:var(--cor);color:#fff;padding:14px;font-weight:700;display:flex;align-items:center;gap:10px}
+.tel .tp i{font-style:normal;background:#fff;color:var(--cor);width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.tel .li{padding:12px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;font-size:.9rem}
+.tel .li small{display:block;color:var(--mut)}
+.pl{border-radius:99px;padding:3px 10px;font-size:.75rem;font-weight:700;align-self:center}
+.ok{background:#d1fae5;color:#065f46}.at{background:#fee2e2;color:#991b1b}.pr{background:#fef3c7;color:#92400e}
+section{padding:46px 0}
+h2{font-size:clamp(1.5rem,4.5vw,2.1rem);margin:0 0 8px;color:var(--nav);letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 26px;max-width:620px}
+.gr{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.cd{border:1px solid var(--bd);border-radius:16px;padding:18px;background:#fff}
+.cd .ic{font-size:1.7rem;width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;margin-bottom:10px}
+.cd h3{margin:0 0 4px;font-size:1.05rem;color:var(--nav)}.cd p{margin:0;color:#4b5563;font-size:.95rem}
+.alt{background:#f9fafb}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch span{background:#fff;border:1px solid var(--bd);border-radius:99px;padding:8px 14px;font-weight:600;font-size:.92rem}
+.pa{counter-reset:p;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pa div{counter-increment:p;position:relative;padding:18px 18px 18px 64px;border:1px solid var(--bd);border-radius:16px;background:#fff}
+.pa div::before{content:counter(p);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--cor);color:#fff;font-weight:800;display:grid;place-items:center}
+.pa b{display:block;color:var(--nav)}.pa span{color:#4b5563;font-size:.95rem}
+#entrar{background:linear-gradient(160deg,var(--nav),#1f3560);color:#fff}
+#entrar .w{display:grid;gap:28px;align-items:center}
+#entrar h2{color:#fff}#entrar .sub{color:#cbd5e1}
+.fm{background:#fff;color:var(--tx);border-radius:20px;padding:22px;max-width:440px;width:100%}
+.tb{display:grid;grid-template-columns:1fr 1fr;background:#f3f4f6;border-radius:12px;padding:4px;margin-bottom:16px}
+.tb button{border:0;background:none;padding:10px;border-radius:9px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer}
+.tb button[aria-selected=true]{background:#fff;color:var(--nav);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+label{display:block;font-weight:600;font-size:.88rem;margin:12px 0 4px}
+input{width:100%;padding:12px;border:2px solid var(--bd);border-radius:10px;font:inherit}
+input:focus{outline:none;border-color:var(--cor)}
+.fm .btn{width:100%;margin-top:16px}
+.msg{margin-top:12px;font-size:.9rem;border-radius:10px;padding:10px 12px;display:none}
+.msg.e{display:block;background:#fee2e2;color:#991b1b}.msg.o{display:block;background:#d1fae5;color:#065f46}.msg.i{display:block;background:#fef3c7;color:#92400e}
+.lk{background:none;border:0;color:var(--cor);font:inherit;font-weight:600;cursor:pointer;padding:0;margin-top:12px;text-decoration:underline}
+.vz{color:var(--mut);font-size:.8rem;margin-top:10px;text-align:center}
+footer{padding:26px 0;color:var(--mut);font-size:.85rem;text-align:center;border-top:1px solid var(--bd)}
+.hd{display:none}
+@media(min-width:860px){.hero .w{grid-template-columns:1.15fr .85fr;align-items:center}#entrar .w{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="logo" id="logo">🔧</div>
-  <h1 id="tit">Oficinix<small>Revisões sempre em dia</small></h1>
-  <div class="net" id="net">● online</div>
-</header>
-<main id="view"></main>
-<nav class="bar" id="nav"></nav>
-<div id="modal"></div>
-<div id="toast"></div>
+<header><div class="w nv">
+  <a class="mk" href="#topo" aria-label="Oficinix"><img src="logo.svg" alt=""><span>Oficin<b>ix</b></span></a>
+  <div style="display:flex;gap:8px"><a class="btn sec sm" href="#entrar" data-t="entrar">Entrar</a><a class="btn pri sm" href="#entrar" data-t="criar">Criar conta</a></div>
+</div></header>
 
+<main id="topo">
+<div class="hero"><div class="w">
+  <div>
+    <h1>A sua oficina <em>sempre em dia</em>, no telemóvel.</h1>
+    <p class="lead">Lembre os clientes das revisões por tempo ou km, faça orçamentos com fotos das peças e receba marcações direto no WhatsApp. Sem papéis, e funciona mesmo sem internet.</p>
+    <div class="cta"><a class="btn pri" href="#entrar" data-t="criar">Criar conta</a><a class="btn sec" href="app.html?demo">Experimentar já</a></div>
+    <p class="nota">Para oficinas, eletricistas auto, chapa e pintura, lavagens, pneus, stands e todos os profissionais do automóvel.</p>
+  </div>
+  <div class="tel" aria-hidden="true"><div class="ec">
+    <div class="tp"><i>🔧</i>A minha oficina</div>
+    <div class="li"><div>Renault Clio · 12-AB-34<small>Revisão aos 90 000 km</small></div><span class="pl at">Atrasada</span></div>
+    <div class="li"><div>Seat Leon · 55-CD-66<small>Revisão em 12 dias</small></div><span class="pl pr">Em breve</span></div>
+    <div class="li"><div>Opel Corsa · 77-EF-88<small>Revisão em 5 meses</small></div><span class="pl ok">Em dia</span></div>
+    <div class="li" style="border:0"><div>Orçamento #014<small>3 fotos · 184,50 €</small></div><span class="pl ok">Aprovado</span></div>
+  </div></div>
+</div></div>
+
+<section><div class="w">
+  <h2>Tudo o que a oficina precisa</h2>
+  <p class="sub">Pensada para quem trabalha com as mãos e não tem tempo a perder com programas complicados.</p>
+  <div class="gr">
+    <div class="cd"><div class="ic">⏰</div><h3>Revisões por tempo ou km</h3><p>Avisa quando chega o prazo ou os quilómetros, o que acontecer primeiro. A mensagem ao cliente vai pronta a enviar.</p></div>
+    <div class="cd"><div class="ic">🧾</div><h3>Orçamentos com fotos</h3><p>Peças, mão de obra e IVA. Fotografe a peça velha e a nova para o cliente ver o que foi trocado.</p></div>
+    <div class="cd"><div class="ic">👤</div><h3>Área do cliente</h3><p>O cliente vê a sua viatura, as obras feitas e a próxima revisão, sem ter de ligar.</p></div>
+    <div class="cd"><div class="ic">💬</div><h3>Marcações por WhatsApp</h3><p>Página pública com os seus serviços, redes sociais e um botão que leva o pedido direto para o seu WhatsApp.</p></div>
+    <div class="cd"><div class="ic">📶</div><h3>Com ou sem internet</h3><p>Continua a funcionar na oficina sem rede e sincroniza quando voltar a ligar.</p></div>
+    <div class="cd"><div class="ic">🎨</div><h3>Com a sua marca</h3><p>Nome, logótipo e cores da sua oficina. Escolha uma ou várias atividades do seu negócio.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="w">
+  <h2>Para todo o profissional do automóvel</h2>
+  <p class="sub">Faz mais do que uma coisa? Ligue as atividades que quiser, ao mesmo tempo.</p>
+  <div class="ch"><span>🔧 Mecânica</span><span>⚡ Eletricidade auto</span><span>🎨 Chapa e pintura</span><span>🫧 Lavagem e estética</span><span>🛞 Pneus e alinhamento</span><span>🪟 Vidros e películas</span><span>⛽ Estação de serviço</span><span>🚘 Stand de carros</span><span>🚛 Reboque e assistência</span></div>
+</div></section>
+
+<section><div class="w">
+  <h2>Comece em 3 passos</h2>
+  <p class="sub">Em menos de 10 minutos a oficina está pronta.</p>
+  <div class="pa">
+    <div><b>Crie a conta</b><span>Só precisa de um email e de uma palavra-passe.</span></div>
+    <div><b>Personalize</b><span>Nome, logótipo, cor, horário, serviços e WhatsApp.</span></div>
+    <div><b>Partilhe a página</b><span>Ponha o endereço no Instagram, no Google e no cartão de visita.</span></div>
+  </div>
+</div></section>
+
+<section id="entrar"><div class="w">
+  <div>
+    <h2>Entre ou crie a sua conta</h2>
+    <p class="sub">Cada oficina tem a sua conta e os seus dados separados.</p>
+    <p style="margin:0;color:#e2e8f0">✔ Sem cartão de crédito<br>✔ Pode experimentar antes de decidir<br>✔ Os seus dados são seus</p>
+  </div>
+  <div class="fm">
+    <div class="tb" role="tablist"><button id="tE" role="tab" aria-selected="true" data-t="entrar" type="button">Entrar</button><button id="tC" role="tab" aria-selected="false" data-t="criar" type="button">Criar conta</button></div>
+    <form id="f" novalidate>
+      <div id="gN" class="hd"><label for="nome">Nome da oficina ou do negócio</label><input id="nome" autocomplete="organization" maxlength="60"></div>
+      <label for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email" autocapitalize="none">
+      <label for="pw">Palavra-passe</label><input id="pw" type="password" autocomplete="current-password" minlength="8">
+      <button class="btn pri" id="go" type="submit">Entrar</button>
+      <div class="msg" id="ms" role="status"></div>
+      <button class="lk" id="rs" type="button">Esqueci-me da palavra-passe</button>
+    </form>
+    <p class="vz">Ou <a href="app.html?demo" style="color:var(--cor);font-weight:600">experimente a app sem conta</a></p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="w">© Oficinix · Feito em Portugal para quem trabalha com carros</div></footer>
+
+<script src="firebase-config.js"></script>
+<script src="auth.js"></script>
 <script>
 (function(){
 'use strict';
-var KEY='oficinix-v1';
-var $=function(s,r){return (r||document).querySelector(s)};
-var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var DIA=864e5;
-var CORES=['#e8590c','#1c7ed6','#2f9e44','#7048e8','#d6336c','#0b7285','#343a40'];
-
-var OBRA_ET={orc:['Orçamento','cz'],apr:['Aprovado','az'],cur:['Em curso','av'],pro:['Pronto','ok'],ent:['Entregue','ok'],rec:['Recusado','mau']};
-var AG_ET={pedido:['Pedido novo','av'],conf:['Confirmado','az'],feito:['Feito','ok'],canc:['Cancelado','mau']};
-var ATIV={mec:['🔧','Mecânica',[['Revisão completa','desde 89 €'],['Mudança de óleo e filtros','desde 59 €'],['Travões','orçamento grátis']]],ele:['⚡','Eletricidade auto',[['Diagnóstico eletrónico','desde 30 €'],['Bateria e alternador','orçamento grátis'],['Iluminação e instalações','orçamento grátis']]],pin:['🎨','Chapa e pintura',[['Orçamento de chapa','grátis'],['Pintura parcial','orçamento'],['Polimento','desde 60 €']]],lav:['🫧','Lavagem e estética',[['Lavagem exterior','desde 8 €'],['Lavagem completa','desde 25 €'],['Limpeza de interior','desde 40 €']]],pne:['🛞','Pneus e alinhamento',[['Montagem de pneus','desde 10 €/un'],['Alinhamento de direção','desde 35 €']]],vid:['🪟','Vidros e películas',[['Troca de pára-brisas','orçamento'],['Películas solares','desde 90 €']]],pos:['⛽','Estação de serviço',[['Abastecimento e loja','—'],['Lavagem automática','desde 5 €']]],sta:['🚘','Stand / venda de carros',[['Viaturas em stock','ver na loja'],['Avaliação da sua viatura','grátis']]],reb:['🚛','Reboque e assistência',[['Reboque 24h','orçamento'],['Assistência em estrada','orçamento']]]};
-var DEF={obras:[],stock:[],agenda:[],pub:{ativo:true,desc:'Oficina de confiança. Marque online e acompanhe a sua viatura.',horario:'Seg–Sex 9h–18h · Sáb 9h–13h',servicos:[{n:'Revisão completa',p:'desde 89 €'},{n:'Mudança de óleo e filtros',p:'desde 59 €'},{n:'Travões',p:'orçamento grátis'}]},cfg:{ativ:['mec'],nome:'A minha oficina',emoji:'🔧',logo:'',cor:'#e8590c',tel:'',morada:'',meses:12,km:15000,avisoDias:30,avisoKm:1000,
- msg:'Olá {cliente}! Aqui é a {oficina}. 🔧 Quanto à revisão do seu {viatura} ({matricula}): {quando}. Quer marcar? Responda a esta mensagem.'},viat:[]};
-var S=load();
-var tab='painel',filtro='todos',busca='',mem=false,ED=null,obFiltro='abertas',fotoTipo='old';
-
-function clone(o){return JSON.parse(JSON.stringify(o))}
-function load(){
- try{var t=localStorage.getItem(KEY);if(t){var o=JSON.parse(t);o.cfg=Object.assign(clone(DEF.cfg),o.cfg||{});o.viat=o.viat||[];o.obras=o.obras||[];o.stock=o.stock||[];o.agenda=o.agenda||[];o.pub=Object.assign(clone(DEF.pub),o.pub||{});return o}}catch(e){mem=true}
- return clone(DEF);
+var $=function(s){return document.querySelector(s)},modo='entrar';
+function setModo(m){
+  modo=m;var c=m==='criar';
+  $('#tE').setAttribute('aria-selected',!c);$('#tC').setAttribute('aria-selected',c);
+  $('#gN').className=c?'':'hd';$('#go').textContent=c?'Criar conta':'Entrar';
+  $('#pw').autocomplete=c?'new-password':'current-password';
+  $('#rs').style.display=c?'none':'';msg('','');
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){mem=true;toast('⚠️ Sem espaço neste aparelho. Apague fotos antigas ou faça cópia.');return false}}
-function uid(){return Math.random().toString(36).slice(2,9)}
-function hoje(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
-function fmtD(t){return new Date(t).toLocaleDateString('pt-PT')}
-function iso(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function fromIso(s){var p=String(s||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]).getTime():hoje()}
-function addMes(t,m){var d=new Date(t);var dia=d.getDate();d.setMonth(d.getMonth()+m);if(d.getDate()<dia)d.setDate(0);return d.getTime()}
-function fm(n){return Number(n||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'})}
-function nf(n){return Number(n||0).toLocaleString('pt-PT')}
-function toast(m){var t=$('#toast');t.innerHTML='<div class="toast">'+esc(m)+'</div>';clearTimeout(toast.h);toast.h=setTimeout(function(){t.innerHTML=''},2600)}
-
-/* ── cálculo: o que acontecer primeiro, tempo ou quilómetros ── */
-function calc(v){
- var c=S.cfg,meses=+v.meses||c.meses,kmI=+v.kmInt||c.km;
- var pData=addMes(v.ultData,meses),pKm=(+v.ultKm||0)+kmI;
- var dias=Math.round((pData-hoje())/DIA),kmR=pKm-(+v.km||0);
- var fT=Math.min(1,Math.max(0,1-dias/(meses*30.4))),fK=Math.min(1,Math.max(0,1-kmR/kmI));
- var estado=(dias<0||kmR<0)?'mau':((dias<=c.avisoDias||kmR<=c.avisoKm)?'av':'ok');
- var porKm=(kmR/kmI)<=(dias/(meses*30.4));
- var txt=estado==='mau'?(dias<0?'Em atraso há '+(-dias)+' dias':'Passou '+nf(-kmR)+' km do limite'):'Faltam '+(dias>=0?dias+' dias':'0 dias')+' ou '+nf(Math.max(0,kmR))+' km';
- return {pData:pData,pKm:pKm,dias:dias,kmR:kmR,estado:estado,prog:Math.max(fT,fK),porKm:porKm,txt:txt,urg:Math.min(dias/(meses*30.4),kmR/kmI)};
-}
-var ETQ={ok:'Em dia',av:'Em breve',mau:'Em atraso'};
-
-/* ── mensagens ── */
-function telWA(t){var d=String(t||'').replace(/\D/g,'');if(d.length===9)d='351'+d;return d}
-function mensagem(v){
- var k=calc(v),q=k.estado==='mau'?'já passou o prazo':('está a chegar, faltam '+Math.max(0,k.dias)+' dias ou '+nf(Math.max(0,k.kmR))+' km');
- return S.cfg.msg.split('{cliente}').join(String(v.cliente||'').split(' ')[0]).split('{oficina}').join(S.cfg.nome).split('{viatura}').join(v.marca||'carro').split('{matricula}').join(v.mat||'').split('{quando}').join(q).split('{data}').join(fmtD(k.pData)).split('{km}').join(nf(k.pKm));
-}
-function linkWA(v){return 'https://wa.me/'+telWA(v.tel)+'?text='+encodeURIComponent(mensagem(v))}
-function linkCal(v){
- var k=calc(v),d=iso(k.pData).split('-').join(''),d2=iso(k.pData+DIA).split('-').join('');
- return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Revisão '+(v.marca||'')+' '+(v.mat||''))+'&dates='+d+'/'+d2+'&details='+encodeURIComponent('Ou aos '+nf(k.pKm)+' km, o que acontecer primeiro. '+S.cfg.nome);
-}
-function copiar(t){
- try{navigator.clipboard.writeText(t).then(function(){toast('Copiado ✓')},function(){manual(t)})}catch(e){manual(t)}
-}
-function manual(t){modal('<h2>Copia este texto</h2><textarea rows="8" id="mc">'+esc(t)+'</textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="fechar">Fechar</button></div>');var m=$('#mc');if(m){m.focus();m.select()}}
-
-/* ── tema ── */
-function tema(){
- var c=S.cfg;document.documentElement.style.setProperty('--cor',c.cor);
- $('#tit').innerHTML=esc(c.nome)+'<small>Revisões sempre em dia</small>';
- $('#logo').innerHTML=c.logo?'<img alt="" src="'+esc(c.logo)+'">':esc(c.emoji||'🔧');
- document.title=c.nome+' — protótipo';
-}
-function net(){var n=$('#net'),on=navigator.onLine;n.textContent=on?'● online':'● offline · a guardar no aparelho';n.className='net'+(on?'':' off')}
-addEventListener('online',net);addEventListener('offline',net);
-
-/* ── navegação ── */
-var TABS=[['painel','🏠','Painel'],['viaturas','🚗','Clientes'],['obras','🧾','Obras'],['agenda','📅','Agenda'],['mais','☰','Mais']];
-var SUB={stock:'Stock',pub:'Página pública',ferr:'Ferramentas',def:'Definições'};
-function nav(){var on=SUB[tab]?'mais':tab;$('#nav').innerHTML=TABS.map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(on===t[0]?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
-function render(){tema();nav();net();var v=$('#view');
- v.innerHTML=(SUB[tab]?'<button class="btn gh sm" data-a="tab" data-v="mais" style="margin-bottom:8px">← Voltar</button>':'')+({painel:vPainel,viaturas:vViat,obras:vObras,agenda:vAgenda,mais:vMais,stock:vStock,pub:vPub,ferr:vFerr,def:vDef})[tab]();
-}
-function modal(h){$('#modal').innerHTML='<div class="modal" data-a="bg"><div>'+h+'</div></div>'}
-function fechar(){$('#modal').innerHTML=''}
-
-/* ── vistas ── */
-function itemHtml(v,acoes){
- var k=calc(v);
- return '<div class="card"><div class="item"><span class="mat">'+esc(v.mat||'—')+'</span><div class="inf"><b>'+esc((v.marca||'Viatura')+' · '+(v.cliente||'Sem nome'))+'</b><small>'+esc(k.txt)+(k.estado==='mau'?'':' · '+fmtD(k.pData))+'</small></div><span class="pill '+k.estado+'">'+ETQ[k.estado]+'</span></div>'
-  +(acoes?'<div class="row" style="margin-top:10px"><button class="btn sm" data-a="avisar" data-id="'+v.id+'">📲 Lembrar</button><button class="btn sm sec" data-a="rev" data-id="'+v.id+'">✅ Fiz a revisão</button><button class="btn sm gh" data-a="orcDe" data-id="'+v.id+'">🧾 Orçamento</button><button class="btn sm gh" data-a="ver" data-id="'+v.id+'">👁 Cliente</button><button class="btn sm gh" data-a="edit" data-id="'+v.id+'">✏️</button></div>':'')+'</div>';
-}
-function vPainel(){
- var L=S.viat.map(function(v){return {v:v,k:calc(v)}});
- var n={ok:0,av:0,mau:0};L.forEach(function(x){n[x.k.estado]++});
- var urg=L.filter(function(x){return x.k.estado!=='ok'}).sort(function(a,b){return a.k.urg-b.k.urg});
- var h='<h2>Olá! 👋</h2>';
- if(!L.length&&!S.obras.length)return h+'<div class="card empty"><div style="font-size:2.4rem">🚗</div><p><b>Ainda não tem viaturas.</b><br>Adicione a primeira ou veja a app com exemplos.</p><div class="row" style="justify-content:center"><button class="btn" data-a="novo">➕ Adicionar viatura</button><button class="btn sec" data-a="demo">✨ Carregar exemplos</button></div></div>';
- var mes=new Date();mes.setDate(1);mes.setHours(0,0,0,0);
- var rec=0,receber=0;S.obras.forEach(function(o){var t=tot(o).total;if(o.pago&&(o.pagoData||0)>=mes.getTime())rec+=t;if(!o.pago&&(o.estado==='pro'||o.estado==='ent'))receber+=t});
- var porAprovar=S.obras.filter(function(o){return o.estado==='orc'}).length,curso=S.obras.filter(function(o){return o.estado==='cur'||o.estado==='apr'}).length;
- var pedidos=S.agenda.filter(function(a){return a.estado==='pedido'}).length,baixo=S.stock.filter(function(x){return (+x.qtd||0)<=(+x.min||0)}).length;
- h+='<div class="grid g4"><div class="card stat" data-a="tab" data-v="obras" style="cursor:pointer"><b>'+porAprovar+'</b><small>orçamentos por aprovar</small></div><div class="card stat" data-a="tab" data-v="obras" style="cursor:pointer"><b>'+curso+'</b><small>obras em curso</small></div><div class="card stat"><b style="color:var(--ok)">'+fm(rec)+'</b><small>recebido este mês</small></div><div class="card stat"><b style="color:var(--av)">'+fm(receber)+'</b><small>a receber</small></div></div>';
- if(pedidos||baixo)h+='<div class="card">'+(pedidos?'<div class="row" style="justify-content:space-between"><span>🌐 <b>'+pedidos+'</b> pedido'+(pedidos>1?'s':'')+' de marcação por confirmar</span><button class="btn sm" data-a="tab" data-v="agenda">Ver</button></div>':'')+(baixo?'<div class="row" style="justify-content:space-between;margin-top:'+(pedidos?8:0)+'px"><span>📦 <b>'+baixo+'</b> peça'+(baixo>1?'s':'')+' com stock baixo</span><button class="btn sm" data-a="tab" data-v="stock">Ver</button></div>':'')+'</div>';
- h+='<div class="grid g3"><div class="card stat"><b style="color:var(--mau)">'+n.mau+'</b><small>revisões em atraso</small></div><div class="card stat"><b style="color:var(--av)">'+n.av+'</b><small>revisões em breve</small></div><div class="card stat"><b style="color:var(--ok)">'+n.ok+'</b><small>revisões em dia</small></div></div>';
- h+='<h2 style="margin-top:14px">Revisões que precisam de atenção</h2>'+(urg.length?urg.map(function(x){return itemHtml(x.v,true)}).join(''):'<div class="card empty">Tudo em dia 🎉</div>');
- h+='<div class="row"><button class="btn" data-a="novo">➕ Nova viatura</button><button class="btn sec" data-a="obNova">🧾 Novo orçamento</button></div>';
- return h;
-}
-function vViat(){
- var q=busca.toLowerCase();
- var L=S.viat.filter(function(v){var k=calc(v);return (filtro==='todos'||k.estado===filtro)&&(!q||(v.mat+' '+v.cliente+' '+v.marca).toLowerCase().indexOf(q)>-1)})
-  .sort(function(a,b){return calc(a).urg-calc(b).urg});
- var f=function(k,t){return '<button class="btn sm '+(filtro===k?'':'gh')+'" data-a="filtro" data-v="'+k+'">'+t+'</button>'};
- return '<h2>Clientes e viaturas</h2><input id="busca" placeholder="🔍 Procurar matrícula, nome ou marca" value="'+esc(busca)+'"><div class="row" style="margin:10px 0">'+f('todos','Todos')+f('mau','Em atraso')+f('av','Em breve')+f('ok','Em dia')+'<span style="flex:1"></span><button class="btn sm" data-a="novo">➕ Nova</button></div>'
-  +(L.length?L.map(function(v){return itemHtml(v,true)}).join(''):'<div class="card empty">Nada encontrado.</div>');
-}
-function vFerr(){
- return '<h2>Ferramentas grátis</h2>'
- +'<div class="card"><b>🔁 km ↔ milhas</b><div class="two"><div><label>Quilómetros</label><input id="f_km" type="number" inputmode="decimal"></div><div><label>Milhas</label><input id="f_mi" type="number" inputmode="decimal"></div></div></div>'
- +'<div class="card"><b>⛽ Consumo e custo por km</b><div class="two"><div><label>Litros abastecidos</label><input id="c_l" type="number" inputmode="decimal"></div><div><label>Km percorridos</label><input id="c_k" type="number" inputmode="decimal"></div></div><label>Preço por litro (€)</label><input id="c_p" type="number" inputmode="decimal" step="0.01"><p id="c_r" class="mut" style="margin:10px 0 0">Preencha os campos.</p></div>'
- +'<div class="card"><b>🔗 Ligações úteis (abrem noutro site)</b><div class="row" style="margin-top:10px">'
- +'<a class="btn sec sm" target="_blank" rel="noopener" href="https://www.imt-ip.pt/">IMT</a><a class="btn sec sm" target="_blank" rel="noopener" href="https://www.portaldasfinancas.gov.pt/">Portal das Finanças (IUC)</a><a class="btn sec sm" target="_blank" rel="noopener" href="https://www.asf.com.pt/">ASF · seguros</a><a class="btn sec sm" target="_blank" rel="noopener" href="https://calendar.google.com/">Google Agenda</a><a class="btn sec sm" target="_blank" rel="noopener" href="https://web.whatsapp.com/">WhatsApp Web</a></div></div>';
-}
-function vDef(){
- var c=S.cfg;
- return '<h2>Personalizar a minha oficina</h2><div class="card">'
- +'<label>Nome da oficina</label><input id="d_nome" value="'+esc(c.nome)+'">'
- +'<div class="two"><div><label>Telefone / WhatsApp</label><input id="d_tel" inputmode="tel" value="'+esc(c.tel)+'"></div><div><label>Emoji do logótipo</label><input id="d_emo" maxlength="2" value="'+esc(c.emoji)+'"></div></div>'
- +'<label>Morada</label><input id="d_mor" value="'+esc(c.morada)+'">'
- +'<label>Logótipo (imagem, opcional)</label><input id="d_logo" type="file" accept="image/*">'
- +'<label>Cor da marca</label><div class="row">'+CORES.map(function(x){return '<button class="swatch '+(c.cor===x?'on':'')+'" data-a="cor" data-v="'+x+'" style="background:'+x+'" aria-label="cor"></button>'}).join('')+'<input type="color" id="d_cor" value="'+esc(c.cor)+'" style="width:44px;height:36px;padding:2px"></div></div>'
- +'<div class="card"><b>O que faz o meu negócio</b><p class="mut" style="margin:4px 0 8px">Escolha uma ou várias atividades. Pode ter oficina e lavagem, ou eletricidade e pintura, ao mesmo tempo.</p><div class="row" style="flex-wrap:wrap">'+Object.keys(ATIV).map(function(k){var on=(c.ativ||[]).indexOf(k)>-1;return '<button class="btn sm '+(on?'':'sec')+'" data-a="ativ" data-v="'+k+'" aria-pressed="'+on+'">'+ATIV[k][0]+' '+ATIV[k][1]+(on?' ✓':'')+'</button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn sm sec" data-a="ativSrv">➕ Juntar serviços sugeridos à página pública</button></div></div>'
- +'<div class="card"><b>Revisões</b><div class="two"><div><label>Intervalo padrão (meses)</label><input id="d_m" type="number" value="'+c.meses+'"></div><div><label>Intervalo padrão (km)</label><input id="d_k" type="number" value="'+c.km+'"></div><div><label>Avisar com (dias)</label><input id="d_ad" type="number" value="'+c.avisoDias+'"></div><div><label>Avisar com (km)</label><input id="d_ak" type="number" value="'+c.avisoKm+'"></div></div>'
- +'<label>Mensagem de lembrete</label><textarea id="d_msg" rows="4">'+esc(c.msg)+'</textarea><small>Pode usar: {cliente} {oficina} {viatura} {matricula} {quando} {data} {km}</small></div>'
- +'<div class="card"><b>Cópia de segurança</b><p class="mut" style="margin:6px 0">Os dados ficam só neste aparelho. Guarde uma cópia de vez em quando.</p><div class="row"><button class="btn sm" data-a="exp">📋 Copiar dados</button><button class="btn sm sec" data-a="imp">📥 Restaurar</button><button class="btn sm red" data-a="reset">Apagar tudo</button></div></div>'
- +'<button class="btn" data-a="guardarDef" style="width:100%;padding:13px">Guardar definições</button>';
-}
-
-/* ── formulários ── */
-function formViat(id){
- var v=S.viat.find(function(x){return x.id===id})||{cliente:'',tel:'',mat:'',marca:'',km:'',ultKm:'',ultData:hoje(),meses:'',kmInt:''};
- modal('<h2>'+(id?'Editar viatura':'Nova viatura')+'</h2>'
- +'<div class="two"><div><label>Cliente</label><input id="v_cli" value="'+esc(v.cliente)+'"></div><div><label>Telemóvel</label><input id="v_tel" inputmode="tel" value="'+esc(v.tel)+'"></div>'
- +'<div><label>Matrícula</label><input id="v_mat" value="'+esc(v.mat)+'" style="text-transform:uppercase"></div><div><label>Marca / modelo</label><input id="v_mar" value="'+esc(v.marca)+'"></div>'
- +'<div><label>Km atuais</label><input id="v_km" type="number" inputmode="numeric" value="'+esc(v.km)+'"></div><div><label>Km na última revisão</label><input id="v_uk" type="number" inputmode="numeric" value="'+esc(v.ultKm)+'"></div>'
- +'<div><label>Data da última revisão</label><input id="v_ud" type="date" value="'+iso(v.ultData)+'"></div><div></div>'
- +'<div><label>Próxima revisão a cada (meses)</label><input id="v_me" type="number" placeholder="'+S.cfg.meses+'" value="'+esc(v.meses)+'"></div><div><label>… ou a cada (km)</label><input id="v_ki" type="number" placeholder="'+S.cfg.km+'" value="'+esc(v.kmInt)+'"></div></div>'
- +'<div class="row" style="margin-top:14px"><button class="btn" data-a="gViat" data-id="'+esc(id||'')+'">Guardar</button><button class="btn gh" data-a="fechar">Cancelar</button>'+(id?'<button class="btn red" data-a="apagar" data-id="'+id+'" style="margin-left:auto">Apagar</button>':'')+'</div>');
-}
-function gViat(id){
- var g=function(i){return $('#'+i).value.trim()};
- if(!g('v_mat')&&!g('v_cli')){toast('Indique a matrícula ou o cliente');return}
- var o={cliente:g('v_cli'),tel:g('v_tel'),mat:g('v_mat').toUpperCase(),marca:g('v_mar'),km:+g('v_km')||0,ultKm:+g('v_uk')||0,ultData:fromIso(g('v_ud')),meses:+g('v_me')||'',kmInt:+g('v_ki')||''};
- if(id){var v=S.viat.find(function(x){return x.id===id});Object.assign(v,o)}else{o.id=uid();o.hist=[];S.viat.push(o)}
- save();fechar();render();toast('Guardado ✓');
-}
-function formRev(id){
- var v=S.viat.find(function(x){return x.id===id});if(!v)return;
- modal('<h2>✅ Revisão feita</h2><p class="mut">'+esc(v.mat+' · '+v.cliente)+'. A próxima revisão é calculada a partir de hoje.</p><label>Km no conta-quilómetros</label><input id="r_km" type="number" inputmode="numeric" value="'+esc(v.km)+'"><label>Notas (opcional)</label><input id="r_nt" placeholder="Óleo, filtros, travões…"><div class="row" style="margin-top:14px"><button class="btn" data-a="gRev" data-id="'+id+'">Registar</button><button class="btn gh" data-a="fechar">Cancelar</button></div>');
-}
-function gRev(id){
- var v=S.viat.find(function(x){return x.id===id}),km=+$('#r_km').value||v.km;
- v.hist=v.hist||[];v.hist.unshift({data:hoje(),km:km,nota:$('#r_nt').value.trim()});v.km=km;v.ultKm=km;v.ultData=hoje();
- save();fechar();render();toast('Revisão registada ✓');
-}
-function formAvisar(id){
- var v=S.viat.find(function(x){return x.id===id});if(!v)return;var k=calc(v);
- modal('<h2>📲 Lembrar '+esc(v.cliente||'cliente')+'</h2><textarea id="a_t" rows="5">'+esc(mensagem(v))+'</textarea>'
- +'<div class="row" style="margin-top:12px">'+(telWA(v.tel).length>=9?'<a class="btn" target="_blank" rel="noopener" href="'+esc(linkWA(v))+'" id="a_wa">WhatsApp</a>':'<small>Sem telemóvel registado.</small>')+'<button class="btn sec" data-a="copiarMsg">📋 Copiar</button><a class="btn gh" target="_blank" rel="noopener" href="'+esc(linkCal(v))+'">📅 Agenda</a></div>'
- +'<p class="mut" style="font-size:.8rem">Próxima revisão: '+fmtD(k.pData)+' ou aos '+nf(k.pKm)+' km, o que acontecer primeiro.</p><button class="btn gh" data-a="fechar">Fechar</button>');
-}
-function vistaCliente(id){
- var v=S.viat.find(function(x){return x.id===id});if(!v)return;var k=calc(v),c=S.cfg;
- var cor=k.estado==='mau'?'var(--mau)':(k.estado==='av'?'var(--av)':'var(--ok)'),R=62,C=2*Math.PI*R;
- modal('<div style="text-align:center"><div class="logo" style="margin:0 auto 6px;background:var(--cor);color:#fff;width:52px;height:52px;font-size:28px">'+(c.logo?'<img alt="" src="'+esc(c.logo)+'">':esc(c.emoji))+'</div><b>'+esc(c.nome)+'</b><br><small>A vista do seu cliente</small></div>'
- +'<svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="var(--bd)" stroke-width="12"/><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="'+cor+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*k.prog).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 75 75)"/><text x="75" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">'+(k.estado==='mau'?'!':Math.max(0,k.dias))+'</text><text x="75" y="94" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">'+(k.estado==='mau'?'em atraso':'dias')+'</text></svg>'
- +'<div class="card" style="text-align:center"><b>'+esc(v.marca||'A sua viatura')+' · '+esc(v.mat)+'</b><br>'+(k.estado==='mau'?'A revisão está em atraso'+(k.dias<0?' há '+(-k.dias)+' dias':'')+(k.kmR<0?' (passou '+nf(-k.kmR)+' km)':'')+'. Marque já!':'Próxima revisão: <b>'+fmtD(k.pData)+'</b> ou aos <b>'+nf(k.pKm)+' km</b> <small>(o que vier primeiro)</small>')+''+(k.estado==='mau'?'':'<br><small>Faltam '+nf(Math.max(0,k.kmR))+' km</small>')+'</div>'
- +'<label>Atualizar os meus quilómetros</label><div class="row"><input id="cv_km" type="number" inputmode="numeric" value="'+esc(v.km)+'" style="flex:1"><button class="btn" data-a="cvKm" data-id="'+id+'">Guardar</button></div>'
- +obrasCliente(id)+((v.hist||[]).length?'<label>Histórico de revisões</label>'+v.hist.slice(0,5).map(function(h){return '<div class="card" style="padding:8px 12px;margin:4px 0"><b>'+fmtD(h.data)+'</b> · '+nf(h.km)+' km'+(h.nota?'<br><small>'+esc(h.nota)+'</small>':'')+'</div>'}).join(''):'')
- +'<div class="row" style="margin-top:12px">'+(telWA(c.tel).length>=9?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+telWA(c.tel)+'">💬 Marcar por WhatsApp</a>':'')+'<button class="btn gh" data-a="fechar">Fechar</button></div>'
- +(c.tel?'<p class="mut" style="font-size:.85rem">📞 '+esc(c.tel)+(c.morada?' · '+esc(c.morada):'')+'</p>':''));
-}
-
-/* ═══════ OBRAS: orçamentos, ordens de reparação e fotos ═══════ */
-function vi(id){return S.viat.find(function(x){return x.id===id})}
-function ob(id){return S.obras.find(function(x){return x.id===id})}
-function tot(o){var sub=0;(o.linhas||[]).forEach(function(l){sub+=(+l.qtd||0)*(+l.preco||0)});var iva=sub*((o.iva==null?S.cfg.iva:+o.iva)/100);return {sub:sub,iva:iva,total:sub+iva}}
-function pillO(e){var x=OBRA_ET[e]||OBRA_ET.orc;return '<span class="pill '+x[1]+'">'+x[0]+'</span>'}
-function vObras(){
- var L=S.obras.filter(function(o){return obFiltro==='todas'||(obFiltro==='abertas'?['orc','apr','cur','pro'].indexOf(o.estado)>-1:o.estado===obFiltro)}).sort(function(a,b){return b.data-a.data});
- var f=function(k,t){return '<button class="chip '+(obFiltro===k?'on':'')+'" data-a="obf" data-v="'+k+'">'+t+'</button>'};
- return '<h2>Orçamentos e obras</h2><div class="row" style="margin-bottom:10px">'+f('abertas','Abertas')+f('orc','Orçamentos')+f('cur','Em curso')+f('ent','Entregues')+f('todas','Todas')+'<span style="flex:1"></span><button class="btn sm" data-a="obNova">➕ Novo orçamento</button></div>'
- +(L.length?L.map(function(o){var v=vi(o.viatId)||{},t=tot(o);return '<div class="card" data-a="obAbrir" data-id="'+o.id+'" style="cursor:pointer"><div class="item"><span class="mat">'+esc(v.mat||'—')+'</span><div class="inf"><b>'+esc((v.marca||'Viatura')+' · '+(v.cliente||''))+'</b><small>'+fmtD(o.data)+' · '+(o.linhas||[]).length+' linhas · '+(o.fotos||[]).length+' fotos'+(o.pago?' · 💶 pago':'')+'</small></div><div style="text-align:right"><b>'+fm(t.total)+'</b><br>'+pillO(o.estado)+'</div></div></div>'}).join(''):'<div class="card empty">Ainda não há orçamentos aqui.<br><small>Toque em «Novo orçamento».</small></div>');
-}
-function obNova(){
- if(!S.viat.length){toast('Primeiro adicione uma viatura');return}
- modal('<h2>Novo orçamento</h2><label>Para que viatura?</label><select id="on_v">'+S.viat.map(function(v){return '<option value="'+v.id+'">'+esc(v.mat+' · '+v.marca+' · '+v.cliente)+'</option>'}).join('')+'</select><div class="row" style="margin-top:14px"><button class="btn" data-a="obCriar">Criar</button><button class="btn gh" data-a="fechar">Cancelar</button></div>');
-}
-function obAbrir(id){ED=clone(ob(id));edHtml()}
-function edHtml(){
- var o=ED,v=vi(o.viatId)||{},t=tot(o);
- var linhas=(o.linhas||[]).map(function(l,i){return '<div class="ln"><input class="d" data-ed="l.'+i+'.desc" placeholder="Descrição" value="'+esc(l.desc)+'"><select data-ed="l.'+i+'.tipo"><option value="peca"'+(l.tipo==='peca'?' selected':'')+'>Peça</option><option value="mo"'+(l.tipo==='mo'?' selected':'')+'>Mão de obra</option></select><input data-ed="l.'+i+'.qtd" type="number" inputmode="decimal" value="'+esc(l.qtd)+'" aria-label="qtd"><input data-ed="l.'+i+'.preco" type="number" inputmode="decimal" step="0.01" value="'+esc(l.preco)+'" aria-label="preço"><button class="btn red sm" data-a="edDel" data-i="'+i+'" style="padding:6px">✕</button></div>'}).join('');
- var fotos=(o.fotos||[]).map(function(f){return '<figure class="'+f.t+'"><img alt="" src="'+esc(f.img)+'"><figcaption>'+(f.t==='old'?'🔴 Peça velha':'🟢 Peça nova')+'</figcaption><button data-a="edFotoDel" data-id="'+f.id+'" aria-label="apagar">✕</button></figure>'}).join('');
- modal('<h2>🧾 '+esc(v.mat||'')+' · '+esc(v.cliente||'')+'</h2>'
- +'<div class="two"><div><label>Estado</label><select data-ed="estado">'+Object.keys(OBRA_ET).map(function(k){return '<option value="'+k+'"'+(o.estado===k?' selected':'')+'>'+OBRA_ET[k][0]+'</option>'}).join('')+'</select></div><div><label>IVA %</label><input data-ed="iva" type="number" value="'+esc(o.iva==null?S.cfg.iva:o.iva)+'"></div></div>'
- +'<label>Peças e mão de obra</label>'+(linhas||'<small>Ainda sem linhas.</small>')
- +'<div class="row" style="margin-top:8px"><button class="btn sm sec" data-a="edAdd" data-v="peca">+ Peça</button><button class="btn sm sec" data-a="edAdd" data-v="mo">+ Mão de obra</button>'+(S.stock.length?'<button class="btn sm gh" data-a="edStock">📦 Do stock</button>':'')+'</div>'
- +'<div class="tot" id="ed_tot">Subtotal '+fm(t.sub)+' · IVA '+fm(t.iva)+'<br><b>Total '+fm(t.total)+'</b></div>'
- +'<label>Fotos das peças (antes e depois)</label><div class="row"><button class="chip '+(fotoTipo==='old'?'on':'')+'" data-a="ftTipo" data-v="old">🔴 Peça velha</button><button class="chip '+(fotoTipo==='new'?'on':'')+'" data-a="ftTipo" data-v="new">🟢 Peça nova</button></div>'
- +'<div class="row" style="margin-top:8px"><label class="btn sm" style="margin:0;color:#fff">📷 Tirar foto<input id="ph_cam" type="file" accept="image/*" capture="environment" hidden></label><label class="btn sm gh" style="margin:0;color:var(--tx)">🖼 Escolher<input id="ph_gal" type="file" accept="image/*" multiple hidden></label></div>'
- +(fotos?'<div class="fotos">'+fotos+'</div>':'')
- +'<label>Notas</label><textarea data-ed="notas" rows="2" placeholder="Ex.: pastilhas com 90% de desgaste">'+esc(o.notas||'')+'</textarea>'
- +'<div class="row" style="margin-top:14px"><button class="btn" data-a="edSave">Guardar</button><button class="btn sec" data-a="edEnviar">📲 Enviar ao cliente</button><button class="btn gh" data-a="edCliente">👁 Cliente</button></div>'
- +'<div class="row" style="margin-top:8px"><button class="btn gh sm" data-a="edPago">'+(o.pago?'↩︎ Marcar por pagar':'💶 Marcar como pago')+'</button><button class="btn gh sm" data-a="fechar">Fechar</button><button class="btn red sm" data-a="edApagar" style="margin-left:auto">Apagar</button></div>');
-}
-function edSet(path,val){
- var p=path.split('.');
- if(p[0]==='l'){var l=ED.linhas[+p[1]];l[p[2]]=(p[2]==='qtd'||p[2]==='preco')?(val===''?'':+val):val;}
- else ED[p[0]]=(p[0]==='iva')?(val===''?'':+val):val;
- var t=tot(ED),e=$('#ed_tot');if(e)e.innerHTML='Subtotal '+fm(t.sub)+' · IVA '+fm(t.iva)+'<br><b>Total '+fm(t.total)+'</b>';
-}
-function edGuardar(fechaDepois){
- var i=S.obras.findIndex(function(x){return x.id===ED.id}),antes=i>-1?S.obras[i]:null;
- if(antes&&antes.estado!=='ent'&&ED.estado==='ent'){(ED.linhas||[]).forEach(function(l){if(l.stockId){var s=S.stock.find(function(x){return x.id===l.stockId});if(s)s.qtd=Math.max(0,(+s.qtd||0)-(+l.qtd||0))}})}
- if(ED.estado==='ent'&&!ED.entrega)ED.entrega=hoje();
- if(i>-1)S.obras[i]=clone(ED);else S.obras.push(clone(ED));
- var ok=save();if(ok){toast('Guardado ✓');if(fechaDepois){fechar()}render()}
-}
-function textoOrc(o){
- var v=vi(o.viatId)||{},t=tot(o),c=S.cfg;
- var L=(o.linhas||[]).filter(function(l){return l.desc}).map(function(l){return '• '+l.desc+(+l.qtd>1?' ×'+l.qtd:'')+' — '+fm((+l.qtd||0)*(+l.preco||0))}).join('\n');
- return 'Olá '+String(v.cliente||'').split(' ')[0]+'! Orçamento da '+c.nome+'\n'+(v.marca||'')+' ('+(v.mat||'')+')\n\n'+L+'\n\nSubtotal: '+fm(t.sub)+'\nIVA: '+fm(t.iva)+'\nTotal: '+fm(t.total)+'\n\nPara aprovar, responda a esta mensagem.'+((o.fotos||[]).length?'\n(Tem '+o.fotos.length+' fotos das peças na área do cliente.)':'');
-}
-function resizar(file,cb){
- var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=800,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.65))};im.onerror=function(){toast('Não consegui ler essa imagem')};im.src=r.result};r.readAsDataURL(file);
-}
-function addFotos(files){
- var arr=[].slice.call(files||[]);if(!arr.length||!ED)return;var n=0;
- arr.forEach(function(f){resizar(f,function(img){ED.fotos=ED.fotos||[];ED.fotos.push({id:uid(),t:fotoTipo,img:img});n++;if(n===arr.length){edHtml();toast('Foto adicionada ✓ (lembre-se de guardar)')}})});
-}
-
-/* ═══════ STOCK ═══════ */
-function vStock(){
- var L=S.stock.slice().sort(function(a,b){return (a.nome||'').localeCompare(b.nome||'')});
- return '<h2>Stock de peças</h2><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="stNovo">➕ Nova peça</button></div>'
- +(L.length?L.map(function(s){var baixo=(+s.qtd||0)<=(+s.min||0);return '<div class="card"><div class="item"><div class="inf"><b>'+esc(s.nome)+'</b><small>'+esc(s.ref||'sem ref.')+' · venda '+fm(s.venda)+' · custo '+fm(s.custo)+'</small></div>'+(baixo?'<span class="pill mau">Stock baixo</span>':'')+'<div class="row" style="flex-wrap:nowrap"><button class="btn gh sm" data-a="stQ" data-id="'+s.id+'" data-v="-1">−</button><b style="min-width:26px;text-align:center">'+(+s.qtd||0)+'</b><button class="btn gh sm" data-a="stQ" data-id="'+s.id+'" data-v="1">+</button><button class="btn gh sm" data-a="stEdit" data-id="'+s.id+'">✏️</button></div></div></div>'}).join(''):'<div class="card empty">Sem peças em stock.<br><small>Ao entregar uma obra, as peças usadas saem do stock sozinhas.</small></div>');
-}
-function stForm(id){
- var s=S.stock.find(function(x){return x.id===id})||{nome:'',ref:'',qtd:0,min:1,custo:'',venda:''};
- modal('<h2>'+(id?'Editar peça':'Nova peça')+'</h2><label>Nome</label><input id="s_n" value="'+esc(s.nome)+'"><div class="two"><div><label>Referência</label><input id="s_r" value="'+esc(s.ref)+'"></div><div><label>Quantidade</label><input id="s_q" type="number" value="'+esc(s.qtd)+'"></div><div><label>Avisar abaixo de</label><input id="s_m" type="number" value="'+esc(s.min)+'"></div><div></div><div><label>Preço de custo (€)</label><input id="s_c" type="number" step="0.01" value="'+esc(s.custo)+'"></div><div><label>Preço de venda (€)</label><input id="s_v" type="number" step="0.01" value="'+esc(s.venda)+'"></div></div><div class="row" style="margin-top:14px"><button class="btn" data-a="stSave" data-id="'+esc(id||'')+'">Guardar</button><button class="btn gh" data-a="fechar">Cancelar</button>'+(id?'<button class="btn red" data-a="stDel" data-id="'+id+'" style="margin-left:auto">Apagar</button>':'')+'</div>');
-}
-
-/* ═══════ AGENDA E MARCAÇÕES ═══════ */
-function vAgenda(){
- var L=S.agenda.filter(function(a){return a.estado!=='canc'&&a.estado!=='feito'}).sort(function(a,b){return (a.data+a.hora)<(b.data+b.hora)?-1:1});
- var novos=S.agenda.filter(function(a){return a.estado==='pedido'}).length;
- return '<h2>Agenda'+(novos?' <span class="pill av">'+novos+' pedido'+(novos>1?'s':'')+' novo'+(novos>1?'s':'')+'</span>':'')+'</h2><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="agNovo">➕ Nova marcação</button><button class="btn sm sec" data-a="tab" data-v="pub">🌐 Página pública</button></div>'
- +(L.length?L.map(function(a){var e=AG_ET[a.estado]||AG_ET.pedido;return '<div class="card"><div class="item"><div style="text-align:center;min-width:54px"><b style="font-size:1.1rem">'+esc(a.hora||'—')+'</b><br><small>'+esc(a.data?fmtD(fromIso(a.data)).slice(0,5):'')+'</small></div><div class="inf"><b>'+esc(a.cliente||'Cliente')+' · '+esc(a.mat||'')+'</b><small>'+esc(a.servico||'')+(a.origem==='site'?' · 🌐 pelo site':'')+'</small></div><span class="pill '+e[1]+'">'+e[0]+'</span></div><div class="row" style="margin-top:10px">'+(a.estado==='pedido'?'<button class="btn sm" data-a="agConf" data-id="'+a.id+'">✅ Confirmar</button>':'')+'<button class="btn sm sec" data-a="agFeito" data-id="'+a.id+'">Feito</button><button class="btn sm gh" data-a="agEdit" data-id="'+a.id+'">✏️</button><button class="btn sm gh" data-a="agCanc" data-id="'+a.id+'">Cancelar</button></div></div>'}).join(''):'<div class="card empty">Sem marcações pendentes.</div>');
-}
-function agForm(id){
- var a=S.agenda.find(function(x){return x.id===id})||{cliente:'',tel:'',mat:'',servico:'',data:iso(hoje()+DIA),hora:'09:00',nota:''};
- modal('<h2>'+(id?'Editar marcação':'Nova marcação')+'</h2><div class="two"><div><label>Cliente</label><input id="g_c" value="'+esc(a.cliente)+'"></div><div><label>Telemóvel</label><input id="g_t" inputmode="tel" value="'+esc(a.tel)+'"></div><div><label>Matrícula</label><input id="g_m" value="'+esc(a.mat)+'"></div><div><label>Serviço</label><input id="g_s" value="'+esc(a.servico)+'"></div><div><label>Data</label><input id="g_d" type="date" value="'+esc(a.data)+'"></div><div><label>Hora</label><input id="g_h" type="time" value="'+esc(a.hora)+'"></div></div><div class="row" style="margin-top:14px"><button class="btn" data-a="agSave" data-id="'+esc(id||'')+'">Guardar</button><button class="btn gh" data-a="fechar">Cancelar</button></div>');
-}
-function agConfirmar(id){
- var a=S.agenda.find(function(x){return x.id===id});if(!a)return;a.estado='conf';save();render();
- var t='Olá '+String(a.cliente||'').split(' ')[0]+'! A sua marcação na '+S.cfg.nome+' está confirmada: '+fmtD(fromIso(a.data))+' às '+a.hora+(a.servico?' ('+a.servico+')':'')+'. Até já! 🔧';
- modal('<h2>✅ Marcação confirmada</h2><p class="mut">Avise o cliente:</p><textarea id="a_t" rows="4">'+esc(t)+'</textarea><div class="row" style="margin-top:10px">'+(telWA(a.tel).length>=9?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+telWA(a.tel)+'?text='+encodeURIComponent(t)+'">WhatsApp</a>':'')+'<button class="btn sec" data-a="copiarMsg">📋 Copiar</button><button class="btn gh" data-a="fechar">Fechar</button></div>');
-}
-
-/* ═══════ PÁGINA PÚBLICA ═══════ */
-function vPub(){
- var p=S.pub;
- return '<h2>Página pública da oficina</h2><div class="card"><p style="margin-top:0">É a «montra» que o mecânico partilha: apresenta a oficina e deixa os clientes pedirem marcação.</p><label>Apresentação</label><textarea id="p_d" rows="3">'+esc(p.desc)+'</textarea><label>Horário</label><input id="p_h" value="'+esc(p.horario)+'"><label>Serviços (um por linha: nome | preço)</label><textarea id="p_s" rows="5">'+esc(p.servicos.map(function(x){return x.n+' | '+x.p}).join('\n'))+'</textarea><small>O nome, logótipo, cor, telefone e morada vêm das Definições.</small><div class="row" style="margin-top:12px"><button class="btn" data-a="pubSave">Guardar</button><button class="btn sec" data-a="pubVer">👁 Ver como o cliente</button></div></div><div class="card"><b>🔗 Link para partilhar</b><p class="mut" style="margin:6px 0 0">Neste protótipo a página só se vê aqui. Na versão a sério, cada oficina tem o seu endereço (por exemplo, <i>oficina.pt/nome-da-oficina</i>), para pôr no Instagram, no Google e no cartão de visita, e as marcações chegam à Agenda.</p></div>';
-}
-function pubModal(){
- var c=S.cfg,p=S.pub;
- modal('<div class="pub"><div class="hd"><div class="logo" style="margin:0 auto 8px;width:56px;height:56px;font-size:30px">'+(c.logo?'<img alt="" src="'+esc(c.logo)+'">':esc(c.emoji))+'</div><b style="font-size:1.2rem">'+esc(c.nome)+'</b><br><small style="color:#fff">'+(c.ativ||[]).map(function(k){return ATIV[k]?ATIV[k][0]+' '+ATIV[k][1]:''}).join(' · ')+'</small><br><small style="color:#fff">'+esc(p.horario)+'</small></div><div style="padding:14px"><p>'+esc(p.desc)+'</p><b>Serviços</b>'+p.servicos.map(function(x){return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--bd);padding:7px 0"><span>'+esc(x.n)+'</span><b>'+esc(x.p)+'</b></div>'}).join('')
- +(c.tel||c.morada?'<p class="mut" style="font-size:.85rem">'+(c.tel?'📞 '+esc(c.tel):'')+(c.morada?'<br>📍 '+esc(c.morada):'')+'</p>':'')
- +'<h3 style="margin-bottom:0">Pedir marcação</h3><div class="two"><div><label>O seu nome</label><input id="pm_n"></div><div><label>Telemóvel</label><input id="pm_t" inputmode="tel"></div><div><label>Matrícula</label><input id="pm_m"></div><div><label>Serviço</label><select id="pm_s">'+p.servicos.map(function(x){return '<option>'+esc(x.n)+'</option>'}).join('')+'<option>Outro</option></select></div><div><label>Dia</label><input id="pm_d" type="date" value="'+iso(hoje()+DIA)+'"></div><div><label>Hora</label><input id="pm_h" type="time" value="09:00"></div></div><div class="row" style="margin-top:12px"><button class="btn" data-a="pubPedir">Pedir marcação</button><button class="btn gh" data-a="fechar">Fechar</button></div><p class="mut" style="font-size:.75rem">Pré-visualização: o pedido cai mesmo na sua Agenda, como «pedido novo».</p></div></div>');
-}
-
-/* ═══════ MAIS ═══════ */
-function vMais(){
- var m=function(k,e,t,d){return '<div class="card menu" data-a="tab" data-v="'+k+'"><span>'+e+'</span><div><div>'+t+'</div><small style="font-weight:400">'+d+'</small></div></div>'};
- return '<h2>Mais</h2>'+m('stock','📦','Stock de peças','Quantidades, alertas e preços')+m('pub','🌐','Página pública','A montra da oficina e as marcações online')+m('ferr','🧰','Ferramentas grátis','Conversor, consumo e ligações úteis')+m('def','⚙️','Definições','Marca, cores, avisos e cópia de segurança');
-}
-
-function obrasCliente(vid){
- var L=S.obras.filter(function(o){return o.viatId===vid&&o.estado!=='rec'}).sort(function(a,b){return b.data-a.data});
- if(!L.length)return '';
- return '<label>Orçamentos e reparações</label>'+L.map(function(o){
-  var t=tot(o),olds=(o.fotos||[]).filter(function(f){return f.t==='old'}),news=(o.fotos||[]).filter(function(f){return f.t==='new'}),pares='';
-  for(var i=0;i<Math.max(olds.length,news.length);i++)pares+='<div class="par">'+(olds[i]?'<div><img alt="" src="'+esc(olds[i].img)+'"><small style="color:var(--mau)">Peça velha</small></div>':'<div></div>')+(news[i]?'<div><img alt="" src="'+esc(news[i].img)+'"><small style="color:var(--ok)">Peça nova</small></div>':'<div></div>')+'</div>';
-  return '<div class="card" style="padding:10px 12px"><div class="row" style="justify-content:space-between"><b>'+fmtD(o.data)+'</b>'+pillO(o.estado)+'</div>'
-  +(o.linhas||[]).filter(function(l){return l.desc}).map(function(l){return '<div class="row" style="justify-content:space-between;font-size:.88rem;margin-top:4px"><span>'+esc(l.desc)+(+l.qtd>1?' ×'+l.qtd:'')+'</span><span>'+fm((+l.qtd||0)*(+l.preco||0))+'</span></div>'}).join('')
-  +'<div class="tot" style="margin-top:6px">IVA incl. <b>'+fm(t.total)+'</b></div>'+pares+(o.notas?'<small>'+esc(o.notas)+'</small>':'')
-  +(o.estado==='orc'?'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="cvAprovar" data-id="'+o.id+'" data-v="apr">✅ Aprovar orçamento</button><button class="btn sm gh" data-a="cvAprovar" data-id="'+o.id+'" data-v="rec">Recusar</button></div><small>Na versão real, o cliente carrega aqui e a oficina é avisada.</small>':'')
-  +(o.pago?'<small>💶 Pago</small>':'')+'</div>'}).join('');
-}
-/* ── definições ── */
-function guardarDef(){
- var c=S.cfg,g=function(i){return $('#'+i)?$('#'+i).value:''};
- c.nome=g('d_nome').trim()||'A minha oficina';c.tel=g('d_tel').trim();c.emoji=g('d_emo').trim()||'🔧';c.morada=g('d_mor').trim();c.cor=g('d_cor')||c.cor;
- c.meses=+g('d_m')||12;c.km=+g('d_k')||15000;c.avisoDias=+g('d_ad')||30;c.avisoKm=+g('d_ak')||1000;c.msg=g('d_msg').trim()||DEF.cfg.msg;
- save();render();toast('Definições guardadas ✓');
-}
-function demo(){
- var h=hoje(),m=function(n){return addMes(h,n)};
- S.viat=[{id:uid(),cliente:'Maria Santos',tel:'912345678',mat:'12-AB-34',marca:'Renault Clio',km:61200,ultKm:46500,ultData:m(-13),meses:12,kmInt:15000,hist:[{data:m(-13),km:46500,nota:'Óleo e filtros'}]},
- {id:uid(),cliente:'João Pereira',tel:'934567890',mat:'45-CD-67',marca:'Seat Ibiza',km:38400,ultKm:30000,ultData:m(-11)+DIA*5,meses:12,kmInt:15000,hist:[]},
- {id:uid(),cliente:'Ana Costa',tel:'965432109',mat:'78-EF-90',marca:'Toyota Yaris',km:24000,ultKm:20000,ultData:m(-3),meses:12,kmInt:15000,hist:[]},
- {id:uid(),cliente:'Rui Almeida',tel:'923456789',mat:'AA-11-BB',marca:'VW Golf',km:104500,ultKm:90000,ultData:m(-8),meses:12,kmInt:15000,hist:[]}];
- S.stock=[{id:uid(),nome:'Pastilhas de travão dianteiras',ref:'PT-1021',qtd:4,min:2,custo:22,venda:42},{id:uid(),nome:'Filtro de óleo',ref:'FO-300',qtd:1,min:3,custo:4,venda:9.5},{id:uid(),nome:'Óleo 5W30 (litro)',ref:'OL-5W30',qtd:18,min:8,custo:6,venda:11}];
- S.obras=[{id:uid(),viatId:S.viat[0].id,estado:'orc',data:h,iva:23,linhas:[{tipo:'peca',desc:'Pastilhas de travão dianteiras',qtd:1,preco:42,stockId:S.stock[0].id},{tipo:'mo',desc:'Mão de obra',qtd:1.5,preco:30}],fotos:[],notas:'Pastilhas com desgaste elevado.'},
- {id:uid(),viatId:S.viat[3].id,estado:'ent',pago:true,pagoData:h,entrega:h,data:h-DIA*3,iva:23,linhas:[{tipo:'peca',desc:'Óleo 5W30',qtd:4,preco:11},{tipo:'peca',desc:'Filtro de óleo',qtd:1,preco:9.5},{tipo:'mo',desc:'Revisão',qtd:1,preco:45}],fotos:[],notas:''}];
- var amanha=iso(h+DIA);S.agenda=[{id:uid(),cliente:'Carla Nunes',tel:'918765432',mat:'55-GH-12',servico:'Revisão completa',data:amanha,hora:'10:00',estado:'pedido',origem:'site'},{id:uid(),cliente:'João Pereira',tel:'934567890',mat:'45-CD-67',servico:'Mudança de óleo',data:amanha,hora:'15:30',estado:'conf',origem:'manual'}];
- save();render();
-}
-
-/* ── eventos ── */
-var ACOES={
- ativ:function(t){var a=S.cfg.ativ||[],k=t.dataset.v,i=a.indexOf(k);if(i>-1){if(a.length===1){toast('Fica pelo menos uma atividade');return}a.splice(i,1)}else a.push(k);S.cfg.ativ=a;save();render()},
- ativSrv:function(){var n=0;(S.cfg.ativ||[]).forEach(function(k){ATIV[k][2].forEach(function(x){if(!S.pub.servicos.some(function(y){return y.n===x[0]})){S.pub.servicos.push({n:x[0],p:x[1]});n++}})});save();toast(n?n+' serviços juntos ✓':'Já tem todos');render()},
- obf:function(t){obFiltro=t.dataset.v;render()},obNova:obNova,obCriar:function(){var o={id:uid(),viatId:$('#on_v').value,estado:'orc',data:hoje(),iva:S.cfg.iva,linhas:[{tipo:'peca',desc:'',qtd:1,preco:''}],fotos:[],notas:''};S.obras.push(o);save();ED=clone(o);edHtml();render()},
- obAbrir:function(t){obAbrir(t.dataset.id)},orcDe:function(t){var o={id:uid(),viatId:t.dataset.id,estado:'orc',data:hoje(),iva:S.cfg.iva,linhas:[{tipo:'peca',desc:'',qtd:1,preco:''}],fotos:[],notas:''};S.obras.push(o);save();ED=clone(o);edHtml()},
- edAdd:function(t){ED.linhas.push({tipo:t.dataset.v,desc:t.dataset.v==='mo'?'Mão de obra':'',qtd:1,preco:''});edHtml()},
- edDel:function(t){ED.linhas.splice(+t.dataset.i,1);edHtml()},
- edStock:function(){modal('<h2>📦 Escolher do stock</h2>'+S.stock.map(function(x){return '<div class="card" data-a="edStockAdd" data-id="'+x.id+'" style="cursor:pointer"><b>'+esc(x.nome)+'</b><br><small>'+(+x.qtd||0)+' em stock · '+fm(x.venda)+'</small></div>'}).join('')+'<button class="btn gh" data-a="edVolta">Voltar</button>')},
- edStockAdd:function(t){var x=S.stock.find(function(q){return q.id===t.dataset.id});ED.linhas.push({tipo:'peca',desc:x.nome,qtd:1,preco:+x.venda||'',stockId:x.id});edHtml()},
- edVolta:function(){edHtml()},ftTipo:function(t){fotoTipo=t.dataset.v;edHtml()},
- edFotoDel:function(t){ED.fotos=ED.fotos.filter(function(f){return f.id!==t.dataset.id});edHtml()},
- edSave:function(){edGuardar(true)},
- edEnviar:function(){edGuardar(false);var o=ED,v=vi(o.viatId)||{},tx=textoOrc(o);modal('<h2>📲 Enviar orçamento</h2><textarea id="a_t" rows="10">'+esc(tx)+'</textarea><div class="row" style="margin-top:10px">'+(telWA(v.tel).length>=9?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+telWA(v.tel)+'?text='+encodeURIComponent(tx)+'">WhatsApp</a>':'<small>Sem telemóvel registado.</small>')+'<button class="btn sec" data-a="copiarMsg">📋 Copiar</button><button class="btn gh" data-a="edVolta">Voltar</button></div>')},
- edCliente:function(){edGuardar(false);vistaCliente(ED.viatId)},
- edPago:function(){ED.pago=!ED.pago;ED.pagoData=ED.pago?hoje():null;edGuardar(false);edHtml()},
- edApagar:function(){var id=ED.id;modal('<h2>Apagar este orçamento?</h2><p>Não dá para desfazer.</p><div class="row"><button class="btn red" data-a="edApagar2" data-id="'+id+'">Sim, apagar</button><button class="btn gh" data-a="edVolta">Voltar</button></div>')},
- edApagar2:function(t){S.obras=S.obras.filter(function(o){return o.id!==t.dataset.id});save();fechar();render();toast('Apagado')},
- cvAprovar:function(t){var o=ob(t.dataset.id);o.estado=t.dataset.v;save();vistaCliente(o.viatId);render();toast(o.estado==='apr'?'Orçamento aprovado ✓':'Orçamento recusado')},
- stNovo:function(){stForm()},stEdit:function(t){stForm(t.dataset.id)},
- stQ:function(t){var s=S.stock.find(function(x){return x.id===t.dataset.id});s.qtd=Math.max(0,(+s.qtd||0)+(+t.dataset.v));save();render()},
- stSave:function(t){var id=t.dataset.id,g=function(i){return $('#'+i).value.trim()};if(!g('s_n')){toast('Indique o nome da peça');return}var o={nome:g('s_n'),ref:g('s_r'),qtd:+g('s_q')||0,min:+g('s_m')||0,custo:+g('s_c')||0,venda:+g('s_v')||0};if(id)Object.assign(S.stock.find(function(x){return x.id===id}),o);else{o.id=uid();S.stock.push(o)}save();fechar();render()},
- stDel:function(t){S.stock=S.stock.filter(function(x){return x.id!==t.dataset.id});save();fechar();render()},
- agNovo:function(){agForm()},agEdit:function(t){agForm(t.dataset.id)},
- agSave:function(t){var id=t.dataset.id,g=function(i){return $('#'+i).value.trim()};var o={cliente:g('g_c'),tel:g('g_t'),mat:g('g_m').toUpperCase(),servico:g('g_s'),data:g('g_d'),hora:g('g_h')};if(!o.data){toast('Escolha o dia');return}if(id)Object.assign(S.agenda.find(function(x){return x.id===id}),o);else{o.id=uid();o.estado='conf';o.origem='manual';S.agenda.push(o)}save();fechar();render()},
- agConf:function(t){agConfirmar(t.dataset.id)},
- agFeito:function(t){S.agenda.find(function(x){return x.id===t.dataset.id}).estado='feito';save();render()},
- agCanc:function(t){S.agenda.find(function(x){return x.id===t.dataset.id}).estado='canc';save();render()},
- pubSave:function(){var p=S.pub;p.desc=$('#p_d').value.trim();p.horario=$('#p_h').value.trim();p.servicos=$('#p_s').value.split('\n').map(function(l){var c=l.split('|');return {n:(c[0]||'').trim(),p:(c[1]||'').trim()}}).filter(function(x){return x.n});save();render();toast('Página guardada ✓')},
- pubVer:function(){ACOES.pubSave();pubModal()},
- pubPedir:function(){var g=function(i){return $('#'+i).value.trim()};if(!g('pm_n')||!g('pm_t')){toast('Preencha o nome e o telemóvel');return}S.agenda.push({id:uid(),cliente:g('pm_n'),tel:g('pm_t'),mat:g('pm_m').toUpperCase(),servico:g('pm_s'),data:g('pm_d'),hora:g('pm_h'),estado:'pedido',origem:'site'});save();modal('<div style="text-align:center;padding:20px"><div style="font-size:3rem">✅</div><h2>Pedido enviado!</h2><p>A oficina vai confirmar a marcação por mensagem.</p><button class="btn" data-a="fechar">Fechar</button></div>');render()},
- tab:function(t){tab=t.dataset.v;render();scrollTo(0,0)},fechar:fechar,novo:function(){formViat()},edit:function(t){formViat(t.dataset.id)},gViat:function(t){gViat(t.dataset.id)},
- apagar:function(t){S.viat=S.viat.filter(function(x){return x.id!==t.dataset.id});S.obras=S.obras.filter(function(o){return o.viatId!==t.dataset.id});save();fechar();render();toast('Apagado')},
- rev:function(t){formRev(t.dataset.id)},gRev:function(t){gRev(t.dataset.id)},avisar:function(t){formAvisar(t.dataset.id)},ver:function(t){vistaCliente(t.dataset.id)},
- copiarMsg:function(){copiar($('#a_t').value)},filtro:function(t){filtro=t.dataset.v;render()},
- cvKm:function(t){var id=t.dataset.id,v=S.viat.find(function(x){return x.id===id});v.km=+$('#cv_km').value||v.km;save();vistaCliente(id);render();toast('Quilómetros atualizados ✓')},
- cor:function(t){S.cfg.cor=t.dataset.v;save();document.documentElement.style.setProperty('--cor',S.cfg.cor);var dc=$('#d_cor');if(dc)dc.value=S.cfg.cor;document.querySelectorAll('.swatch').forEach(function(x){x.classList.toggle('on',x===t)})},guardarDef:guardarDef,demo:demo,
- exp:function(){var c=clone(S);c.obras.forEach(function(o){o.fotos=[]});copiar(JSON.stringify(c));toast('Copiado (sem as fotos, que são pesadas)')},
- imp:function(){modal('<h2>Restaurar cópia</h2><p class="mut">Cole aqui o texto copiado antes. Isto substitui os dados atuais.</p><textarea id="i_t" rows="6"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="gImp">Restaurar</button><button class="btn gh" data-a="fechar">Cancelar</button></div>')},
- gImp:function(){try{var o=JSON.parse($('#i_t').value);if(!o||!Array.isArray(o.viat))throw 0;o.cfg=Object.assign(clone(DEF.cfg),o.cfg||{});o.obras=o.obras||[];o.stock=o.stock||[];o.agenda=o.agenda||[];o.pub=Object.assign(clone(DEF.pub),o.pub||{});S=o;save();fechar();render();toast('Restaurado ✓')}catch(x){toast('Esse texto não é uma cópia válida')}},
- reset:function(){modal('<h2>Apagar tudo?</h2><p>Isto apaga clientes, viaturas e definições deste aparelho. Não dá para desfazer.</p><div class="row"><button class="btn red" data-a="gReset">Sim, apagar</button><button class="btn gh" data-a="fechar">Cancelar</button></div>')},
- gReset:function(){S=clone(DEF);save();fechar();render();toast('Tudo apagado')}
-};
+function msg(t,k){var m=$('#ms');m.textContent=t;m.className='msg'+(t?' '+k:'')}
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a;
- if(a==='bg'){if(e.target===t)fechar();return}
- if(t.tagName==='A')return;
- if(ACOES[a])ACOES[a](t);
+  var t=e.target.closest('[data-t]');if(t){setModo(t.dataset.t)}
 });
-document.addEventListener('input',function(e){
- var id=e.target.id;
- if(e.target.dataset&&e.target.dataset.ed&&ED){edSet(e.target.dataset.ed,e.target.value);return}
- if(id==='busca'){busca=e.target.value;var p=e.target.selectionStart;render();var b=$('#busca');if(b){b.focus();try{b.setSelectionRange(p,p)}catch(x){}}return}
- if(id==='f_km'||id==='f_mi'){var km=$('#f_km'),mi=$('#f_mi');if(id==='f_km')mi.value=km.value===''?'':(+km.value*0.621371).toFixed(2);else km.value=mi.value===''?'':(+mi.value/0.621371).toFixed(2);return}
- if(id==='c_l'||id==='c_k'||id==='c_p'){var l=+$('#c_l').value,k=+$('#c_k').value,p=+$('#c_p').value,r=$('#c_r');
-  if(l>0&&k>0){r.innerHTML='Consumo: <b>'+(l/k*100).toFixed(2).replace('.',',')+' l/100 km</b>'+(p>0?' · Custo: <b>'+(l*p/k).toFixed(3).replace('.',',')+' € por km</b>':'')}else r.textContent='Preencha os campos.';return}
- if(id==='d_cor'){S.cfg.cor=e.target.value;document.documentElement.style.setProperty('--cor',S.cfg.cor)}
+if(location.hash==='#entrar'){setModo('entrar')}
+$('#rs').addEventListener('click',function(){
+  var em=$('#em').value.trim();
+  if(!em){msg('Escreva o seu email e toque de novo em «Esqueci-me».','e');return}
+  if(!OX.ready){msg('As contas ainda estão a ser ligadas. Experimente a app sem conta.','i');return}
+  OX.reset(em).then(function(){msg('Enviámos um email para repor a palavra-passe.','o')},function(x){msg(OX.erro(x),'e')});
 });
-document.addEventListener('change',function(e){
- if(e.target.dataset&&e.target.dataset.ed&&ED){edSet(e.target.dataset.ed,e.target.value);return}
- if(e.target.id==='ph_cam'||e.target.id==='ph_gal'){addFotos(e.target.files);return}
- if(e.target.id==='d_logo'){var f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>400000){toast('Imagem grande demais (máx. 400 KB)');return}
-  var r=new FileReader();r.onload=function(){S.cfg.logo=String(r.result);save();tema();toast('Logótipo atualizado ✓')};r.readAsDataURL(f)}
+$('#f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var em=$('#em').value.trim(),pw=$('#pw').value,nome=$('#nome').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(em)){msg('Escreva um email válido.','e');return}
+  if(pw.length<8){msg('A palavra-passe tem de ter pelo menos 8 caracteres.','e');return}
+  if(modo==='criar'&&!nome){msg('Escreva o nome da oficina.','e');return}
+  if(!OX.ready){msg('As contas ainda estão a ser ligadas. Por agora, experimente a app sem conta: os dados ficam só no seu aparelho.','i');return}
+  var b=$('#go');b.disabled=true;msg('A processar…','i');
+  (modo==='criar'?OX.criar(em,pw,nome):OX.entrar(em,pw)).then(function(){location.href='app.html'},function(x){b.disabled=false;msg(OX.erro(x),'e')});
 });
-render();
+if(OX.ready){OX.user().then(function(u){if(u&&location.hash==='#entrar')location.replace('app.html')})}
 })();
 </script>
 </body>
