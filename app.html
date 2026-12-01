@@ -173,9 +173,25 @@ function fechar(){$('#modal').innerHTML=''}
 /* ── vistas ── */
 function itemHtml(v,acoes){
  var k=calc(v);
- return '<div class="card"><div class="item"><span class="mat">'+esc(v.mat||'—')+'</span><div class="inf"><b>'+esc((v.marca||'Viatura')+' · '+(v.cliente||'Sem nome'))+'</b><small>'+esc(k.txt)+(k.estado==='mau'?'':' · '+fmtD(k.pData))+'</small></div><span class="pill '+k.estado+'">'+ETQ[k.estado]+'</span></div>'
+ var tf=(v.todo||[]).filter(function(x){return !x.feito}).length,sel=(tf?' <span class="pill av">⏳ '+tf+' a fazer</span>':'')+(v.notas?' 📝':'');
+ return '<div class="card"><div class="item" data-a="ficha" data-id="'+v.id+'" style="cursor:pointer"><span class="mat">'+esc(v.mat||'—')+'</span><div class="inf"><b>'+esc((v.marca||'Viatura')+' · '+(v.cliente||'Sem nome'))+sel+'</b><small>'+esc(k.txt)+(k.estado==='mau'?'':' · '+fmtD(k.pData))+'</small></div><span class="pill '+k.estado+'">'+ETQ[k.estado]+'</span></div>'
   +(acoes?'<div class="row" style="margin-top:10px"><button class="btn sm" data-a="avisar" data-id="'+v.id+'">📲 Lembrar</button><button class="btn sm sec" data-a="rev" data-id="'+v.id+'">✅ Fiz a revisão</button><button class="btn sm gh" data-a="orcDe" data-id="'+v.id+'">🧾 Orçamento</button><button class="btn sm gh" data-a="ver" data-id="'+v.id+'">👁 Cliente</button><button class="btn sm gh" data-a="edit" data-id="'+v.id+'">✏️</button></div>':'')+'</div>';
 }
+function fichaViat(id){
+ var v=S.viat.find(function(x){return x.id===id});if(!v)return;var k=calc(v),td=v.todo||[],ob=S.obras.filter(function(o){return o.viatId===id}).sort(function(a,b){return b.data-a.data}),w=telWA(v.tel);
+ modal('<div class="item"><span class="mat">'+esc(v.mat||'—')+'</span><div class="inf"><b>'+esc(v.marca||'Viatura')+'</b><small>'+esc(v.cliente||'Sem nome')+(v.tel?' · '+esc(v.tel):'')+'</small></div><span class="pill '+k.estado+'">'+ETQ[k.estado]+'</span></div>'
+ +'<p class="mut" style="margin:8px 0">'+esc(k.txt)+(k.estado==='mau'?'':' · '+fmtD(k.pData))+' · '+nf(v.km)+' km</p>'
+ +(w.length>=9?'<div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+w+'">💬 WhatsApp</a></div>':'')
+ +'<h3 style="margin:14px 0 4px">⏳ A fazer'+(td.some(function(x){return !x.feito})?' ('+td.filter(function(x){return !x.feito}).length+')':'')+'</h3>'
+ +(td.length?td.map(function(x){return '<div class="card" style="padding:8px 12px;margin:4px 0;display:flex;gap:10px;align-items:center"><button class="btn sm '+(x.feito?'':'sec')+'" data-a="fvTog" data-id="'+v.id+'" data-i="'+x.id+'" aria-label="marcar">'+(x.feito?'✅':'⬜')+'</button><span style="flex:1;'+(x.feito?'text-decoration:line-through;opacity:.6':'')+'">'+esc(x.t)+'</span><button class="btn sm gh" data-a="fvDel" data-id="'+v.id+'" data-i="'+x.id+'" aria-label="apagar">✕</button></div>'}).join(''):'<p class="mut" style="margin:0 0 6px">Nada por fazer.</p>')
+ +'<div class="row" style="margin-top:6px"><input id="fv_t" placeholder="ex.: trocar escovas na próxima visita" style="flex:1"><button class="btn sm" data-a="fvAdd" data-id="'+v.id+'">+ Juntar</button></div>'
+ +'<h3 style="margin:14px 0 4px">📝 Apontamentos</h3><textarea id="fv_n" rows="3" placeholder="ex.: pastilhas a 20%, ruído na suspensão traseira">'+esc(v.notas||'')+'</textarea><div class="row" style="margin-top:6px"><button class="btn sm sec" data-a="fvNotas" data-id="'+v.id+'">Guardar apontamentos</button></div>'
+ +'<h3 style="margin:14px 0 4px">🧾 O que foi feito</h3>'+(ob.length?ob.slice(0,6).map(function(o){var t=tot(o);return '<div class="card menu" data-a="obAbrir" data-id="'+o.id+'" style="margin:4px 0"><span>🧾</span><div style="flex:1"><div>'+esc(OBRA_ET[o.estado]?OBRA_ET[o.estado][0]:'')+' · '+fmtD(o.data)+'</div><small style="font-weight:400">'+esc((o.linhas||[]).filter(function(l){return l.desc}).map(function(l){return l.desc}).join(', ')||'sem linhas')+'</small></div><b>'+fm(t.total)+'</b></div>'}).join(''):'<p class="mut" style="margin:0">Ainda sem obras.</p>')
+ +((v.hist||[]).length?'<h3 style="margin:14px 0 4px">Revisões</h3>'+v.hist.slice(0,5).map(function(h){return '<div class="card" style="padding:8px 12px;margin:4px 0"><b>'+fmtD(h.data)+'</b> · '+nf(h.km)+' km'+(h.nota?'<br><small>'+esc(h.nota)+'</small>':'')+'</div>'}).join(''):'')
+ +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn sm sec" data-a="rev" data-id="'+v.id+'">✅ Fiz a revisão</button><button class="btn sm gh" data-a="orcDe" data-id="'+v.id+'">🧾 Orçamento</button><button class="btn sm gh" data-a="avisar" data-id="'+v.id+'">📲 Lembrar</button><button class="btn sm gh" data-a="edit" data-id="'+v.id+'">✏️ Editar</button><button class="btn sm gh" data-a="fechar">Fechar</button></div>');
+}
+function vPorFazer(){var L=[];S.viat.forEach(function(v){(v.todo||[]).forEach(function(x){if(!x.feito)L.push({v:v,x:x})})});if(!L.length)return '';
+ return '<div class="card"><b>⏳ A fazer nas viaturas ('+L.length+')</b>'+L.slice(0,6).map(function(y){return '<div class="row" data-a="ficha" data-id="'+y.v.id+'" style="cursor:pointer;justify-content:space-between;margin-top:6px"><span><b>'+esc(y.v.mat||'—')+'</b> · '+esc(y.x.t)+'</span><span class="mut">›</span></div>'}).join('')+(L.length>6?'<p class="mut" style="margin:6px 0 0">e mais '+(L.length-6)+'…</p>':'')+'</div>'}
 function vPainel(){
  var L=S.viat.map(function(v){return {v:v,k:calc(v)}});
  var n={ok:0,av:0,mau:0};L.forEach(function(x){n[x.k.estado]++});
@@ -189,16 +205,17 @@ function vPainel(){
  h+='<div class="grid g4"><div class="card stat" data-a="tab" data-v="obras" style="cursor:pointer"><b>'+porAprovar+'</b><small>orçamentos por aprovar</small></div><div class="card stat" data-a="tab" data-v="obras" style="cursor:pointer"><b>'+curso+'</b><small>obras em curso</small></div><div class="card stat"><b style="color:var(--ok)">'+fm(rec)+'</b><small>recebido este mês</small></div><div class="card stat"><b style="color:var(--av)">'+fm(receber)+'</b><small>a receber</small></div></div>';
  if(pedidos||baixo)h+='<div class="card">'+(pedidos?'<div class="row" style="justify-content:space-between"><span>🌐 <b>'+pedidos+'</b> pedido'+(pedidos>1?'s':'')+' de marcação por confirmar</span><button class="btn sm" data-a="tab" data-v="agenda">Ver</button></div>':'')+(baixo?'<div class="row" style="justify-content:space-between;margin-top:'+(pedidos?8:0)+'px"><span>📦 <b>'+baixo+'</b> peça'+(baixo>1?'s':'')+' com stock baixo</span><button class="btn sm" data-a="tab" data-v="stock">Ver</button></div>':'')+'</div>';
  h+='<div class="grid g3"><div class="card stat"><b style="color:var(--mau)">'+n.mau+'</b><small>revisões em atraso</small></div><div class="card stat"><b style="color:var(--av)">'+n.av+'</b><small>revisões em breve</small></div><div class="card stat"><b style="color:var(--ok)">'+n.ok+'</b><small>revisões em dia</small></div></div>';
+ h+=vPorFazer();
  h+='<h2 style="margin-top:14px">Revisões que precisam de atenção</h2>'+(urg.length?urg.map(function(x){return itemHtml(x.v,true)}).join(''):'<div class="card empty">Tudo em dia 🎉</div>');
  h+='<div class="row"><button class="btn" data-a="novo">➕ Nova viatura</button><button class="btn sec" data-a="obNova">🧾 Novo orçamento</button></div>';
  return h;
 }
 function vViat(){
  var q=busca.toLowerCase();
- var L=S.viat.filter(function(v){var k=calc(v);return (filtro==='todos'||k.estado===filtro)&&(!q||(v.mat+' '+v.cliente+' '+v.marca).toLowerCase().indexOf(q)>-1)})
+ var L=S.viat.filter(function(v){var k=calc(v);return (filtro==='todos'||k.estado===filtro)&&(!q||(v.mat+' '+v.cliente+' '+v.marca+' '+(v.tel||'')+' '+(v.notas||'')+' '+(v.todo||[]).map(function(x){return x.t}).join(' ')).toLowerCase().indexOf(q)>-1)})
   .sort(function(a,b){return calc(a).urg-calc(b).urg});
  var f=function(k,t){return '<button class="btn sm '+(filtro===k?'':'gh')+'" data-a="filtro" data-v="'+k+'">'+t+'</button>'};
- return '<h2>Clientes e viaturas</h2><input id="busca" placeholder="🔍 Procurar matrícula, nome ou marca" value="'+esc(busca)+'"><div class="row" style="margin:10px 0">'+f('todos','Todos')+f('mau','Em atraso')+f('av','Em breve')+f('ok','Em dia')+'<span style="flex:1"></span><button class="btn sm" data-a="novo">➕ Nova</button></div>'
+ return '<h2>Clientes e viaturas</h2><input id="busca" placeholder="🔍 Matrícula, nome, marca, telemóvel ou apontamento" value="'+esc(busca)+'"><div class="row" style="margin:10px 0">'+f('todos','Todos')+f('mau','Em atraso')+f('av','Em breve')+f('ok','Em dia')+'<span style="flex:1"></span><button class="btn sm" data-a="novo">➕ Nova</button></div>'
   +(L.length?L.map(function(v){return itemHtml(v,true)}).join(''):'<div class="card empty">Nada encontrado.</div>');
 }
 function vFerr(){
@@ -461,6 +478,11 @@ function demo(){
 
 /* ── eventos ── */
 var ACOES={
+ ficha:function(t){fichaViat(t.dataset.id)},
+ fvAdd:function(t){var v=S.viat.find(function(x){return x.id===t.dataset.id}),e=$('#fv_t'),tx=e?e.value.trim():'';if(!v)return;if(!tx){toast('Escreva o que há a fazer');return}v.todo=v.todo||[];v.todo.push({id:uid(),t:tx.slice(0,160),feito:false});save();fichaViat(v.id);render()},
+ fvTog:function(t){var v=S.viat.find(function(x){return x.id===t.dataset.id});if(!v)return;var x=(v.todo||[]).find(function(y){return y.id===t.dataset.i});if(x)x.feito=!x.feito;save();fichaViat(v.id);render()},
+ fvDel:function(t){var v=S.viat.find(function(x){return x.id===t.dataset.id});if(!v)return;v.todo=(v.todo||[]).filter(function(y){return y.id!==t.dataset.i});save();fichaViat(v.id);render()},
+ fvNotas:function(t){var v=S.viat.find(function(x){return x.id===t.dataset.id});if(!v)return;v.notas=$('#fv_n').value.trim().slice(0,1000);save();toast('Apontamentos guardados ✓');render()},
  pubFb:function(){var g=function(i){return $('#'+i).value.trim()},t=g('ob_t');if(t.length<3){toast('Escreva um comentário');return}S.fb.push({id:uid(),nome:g('ob_n').slice(0,40),nota:Math.min(5,Math.max(1,+g('ob_s')||5)),texto:t.slice(0,400),data:hoje(),estado:'novo'});save();$('#ob_t').value='';$('#ob_n').value='';toast('Obrigado! A opinião fica visível depois de a oficina a aprovar.')},
  opSet:function(t){var id=t.dataset.id,v=t.dataset.v;if(v==='del')S.fb=S.fb.filter(function(x){return x.id!==id});else{var x=S.fb.find(function(y){return y.id===id});if(x)x.estado=v}save();render()},
  fCopiar:function(){var L=fatMes();if(!L.length){toast('Sem faturas neste mês');return}copiar(fatCsv(L))},
