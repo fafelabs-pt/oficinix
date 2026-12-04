@@ -1,6 +1,6 @@
 /* Contas da Oficinix (Firebase Auth, email + palavra-passe). */
 (function(){
-  var cfg = window.OX_FIREBASE, ready = !!(cfg && cfg.apiKey), auth = null, boot = null;
+  var cfg = window.OX_FIREBASE, ready = !!(cfg && cfg.apiKey) || !!window.OX_ADAPTER, auth = null, boot = null;
   var V = '10.12.2', B = 'https://cdn.jsdelivr.net/npm/firebase@' + V + '/';
   function load(src){ return new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function(){ ko({code:'rede'}) }; document.head.appendChild(s); }); }
   var OX = window.OX = { ready: ready };
@@ -10,7 +10,21 @@
       firebase.initializeApp(cfg); auth = firebase.auth(); auth.languageCode = 'pt'; return auth; });
     return boot;
   };
-  OX.user = function(){ return OX.init().then(function(a){ return a ? new Promise(function(r){ var off = a.onAuthStateChanged(function(u){ off(); r(u) }) }) : null }) };
+  OX.nuvem = function(uid){
+    if(window.OX_ADAPTER) return Promise.resolve(window.OX_ADAPTER);
+    return OX.init().then(function(){ return load(B + 'firebase-firestore-compat.js') }).then(function(){
+      var db = firebase.firestore(), ref = db.collection('oficinix').doc(uid);
+      try{ db.enablePersistence({synchronizeTabs:true}).catch(function(){}) }catch(e){}
+      return {
+        get: function(){ return ref.get().then(function(s){ return s.exists ? s.data() : null }) },
+        set: function(o){ return ref.set(o) },
+        watch: function(fn){ return ref.onSnapshot(function(s){ if(s.exists && !s.metadata.hasPendingWrites) fn(s.data()) }) },
+        putFoto: function(id, img){ return ref.collection('fotos').doc(id).set({img: img}) },
+        getFoto: function(id){ return ref.collection('fotos').doc(id).get().then(function(s){ return s.exists ? s.data().img : null }) }
+      };
+    });
+  };
+  OX.user = function(){ if(window.OX_ADAPTER) return Promise.resolve({uid:'teste'}); return OX.init().then(function(a){ return a ? new Promise(function(r){ var off = a.onAuthStateChanged(function(u){ off(); r(u) }) }) : null }) };
   OX.entrar = function(e, p){ return OX.init().then(function(a){ return a.signInWithEmailAndPassword(e, p) }) };
   OX.criar = function(e, p, nome){ return OX.init().then(function(a){ return a.createUserWithEmailAndPassword(e, p) }).then(function(c){ return c.user.updateProfile({displayName: nome || ''}).then(function(){ return c }) }); };
   OX.reset = function(e){ return OX.init().then(function(a){ return a.sendPasswordResetEmail(e) }) };

@@ -106,11 +106,26 @@ var S=load();
 var tab='painel',filtro='todos',busca='',mem=false,ED=null,obFiltro='abertas',fotoTipo='old';
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
+function nvPush(){if(!NV.ad)return;NV.estado='a guardar';clearTimeout(NV.tm);NV.tm=setTimeout(nvEnviar,1500)}
+function nvEnviar(){var ad=NV.ad;if(!ad)return;var c=clone(S),ups=[];
+ (S.obras||[]).forEach(function(o,i){(o.fotos||[]).forEach(function(f,j){if(!f.u&&f.img){ups.push(ad.putFoto(f.id,f.img).then(function(){f.u=1}))}});});
+ Promise.all(ups).then(function(){
+  var d=clone(S);d.obras.forEach(function(o){(o.fotos||[]).forEach(function(f){delete f.img})});
+  var t=S._t;return ad.set({d:JSON.stringify(d),t:t})}).then(function(){NV.estado='nuvem';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}nvInd()},function(){NV.estado='sem ligação';nvInd()})}
+function nvPull(r){if(!r||!(r.t>(S._t||0)))return;var R;try{R=JSON.parse(r.d)}catch(e){return}
+ var loc={};(S.obras||[]).forEach(function(o){(o.fotos||[]).forEach(function(f){if(f.img)loc[f.id]=f.img})});
+ var falta=[];(R.obras||[]).forEach(function(o){(o.fotos||[]).forEach(function(f){if(loc[f.id]){f.img=loc[f.id]}else{falta.push(f)}f.u=1})});
+ R.cfg=Object.assign(clone(DEF.cfg),R.cfg||{});R.viat=R.viat||[];R.obras=R.obras||[];R.stock=R.stock||[];R.agenda=R.agenda||[];R.fb=R.fb||[];R.pub=Object.assign(clone(DEF.pub),R.pub||{});
+ R._t=r.t;S=R;NV.apl=true;save();NV.apl=false;if(!document.querySelector('#modal .modal'))render();
+ falta.forEach(function(f){NV.ad.getFoto(f.id).then(function(img){if(img){f.img=img;NV.apl=true;save();NV.apl=false;if(!document.querySelector('#modal .modal'))render()}})});NV.estado='nuvem';nvInd()}
+function nvInd(){var e=document.getElementById('nvi');if(e)e.textContent=NV.estado==='nuvem'?'☁️ Dados guardados na nuvem':NV.estado==='a guardar'?'☁️ A guardar…':NV.estado==='sem ligação'?'⚠️ Sem ligação: guarda quando voltar a net':'Modo de teste: dados só neste aparelho'}
+function nvIniciar(){if(!(window.OX&&OX.ready&&OX.nuvem))return;OX.user().then(function(u){if(!u)return;return OX.nuvem(u.uid)}).then(function(ad){if(!ad)return;NV.ad=ad;return ad.get().then(function(r){if(r&&r.t>(S._t||0))nvPull(r);else{S._t=S._t||Date.now();nvEnviar()}ad.watch(function(r2){nvPull(r2)})})}).catch(function(){NV.estado='sem ligação';nvInd()})}
 function load(){
  try{var t=localStorage.getItem(KEY);if(t){var o=JSON.parse(t);o.cfg=Object.assign(clone(DEF.cfg),o.cfg||{});o.viat=o.viat||[];o.obras=o.obras||[];o.stock=o.stock||[];o.agenda=o.agenda||[];o.fb=o.fb||[];o.pub=Object.assign(clone(DEF.pub),o.pub||{});o.cfg.fat=Object.assign(clone(DEF.cfg.fat),o.cfg.fat||{});return o}}catch(e){mem=true}
  return clone(DEF);
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){mem=true;toast('⚠️ Sem espaço neste aparelho. Apague fotos antigas ou faça cópia.');return false}}
+var NV={estado:'local',apl:false,tm:null,ad:null};
+function save(){if(!NV.apl)S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));if(!NV.apl)nvPush();return true}catch(e){mem=true;toast('⚠️ Sem espaço neste aparelho. Apague fotos antigas ou faça cópia.');return false}}
 function uid(){return Math.random().toString(36).slice(2,9)}
 function hoje(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
 function fmtD(t){return new Date(t).toLocaleDateString('pt-PT')}
@@ -237,8 +252,8 @@ function vDef(){
  +'<div class="card"><b>Revisões</b><div class="two"><div><label>Intervalo padrão (meses)</label><input id="d_m" type="number" value="'+c.meses+'"></div><div><label>Intervalo padrão (km)</label><input id="d_k" type="number" value="'+c.km+'"></div><div><label>Avisar com (dias)</label><input id="d_ad" type="number" value="'+c.avisoDias+'"></div><div><label>Avisar com (km)</label><input id="d_ak" type="number" value="'+c.avisoKm+'"></div></div>'
  +'<label>Mensagem de lembrete</label><textarea id="d_msg" rows="4">'+esc(c.msg)+'</textarea><small>Pode usar: {cliente} {oficina} {viatura} {matricula} {quando} {data} {km}</small></div>'
  +fiscalForm()
- +'<div class="card"><b>Conta</b><p class="mut" style="margin:6px 0">'+(window.OX&&OX.ready?'Sessão iniciada com a sua conta.':'Modo de teste: os dados ficam só neste aparelho.')+'</p><button class="btn sm sec" data-a="sair">Terminar sessão</button></div>'
- +'<div class="card"><b>Cópia de segurança</b><p class="mut" style="margin:6px 0">Os dados ficam só neste aparelho. Guarde uma cópia de vez em quando.</p><div class="row"><button class="btn sm" data-a="exp">📋 Copiar dados</button><button class="btn sm sec" data-a="imp">📥 Restaurar</button><button class="btn sm red" data-a="reset">Apagar tudo</button></div></div>'
+ +'<div class="card"><b>Conta</b><p class="mut" style="margin:6px 0">'+(window.OX&&OX.ready?'Sessão iniciada com a sua conta.':'Modo de teste: os dados ficam só neste aparelho.')+'</p><p class="mut" id="nvi" style="margin:0 0 8px">'+(NV.estado==='nuvem'?'☁️ Dados guardados na nuvem':'Modo de teste: dados só neste aparelho')+'</p><button class="btn sm sec" data-a="sair">Terminar sessão</button></div>'
+ +'<div class="card"><b>Cópia de segurança</b><p class="mut" style="margin:6px 0">Com a conta, os dados ficam também na nuvem. Guarde mesmo assim uma cópia de vez em quando.</p><div class="row"><button class="btn sm" data-a="exp">📋 Copiar dados</button><button class="btn sm sec" data-a="imp">📥 Restaurar</button><button class="btn sm red" data-a="reset">Apagar tudo</button></div></div>'
  +'<button class="btn" data-a="guardarDef" style="width:100%;padding:13px">Guardar definições</button>';
 }
 
@@ -568,7 +583,7 @@ document.addEventListener('change',function(e){
  if(e.target.id==='d_logo'){var f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>400000){toast('Imagem grande demais (máx. 400 KB)');return}
   var r=new FileReader();r.onload=function(){S.cfg.logo=String(r.result);save();tema();toast('Logótipo atualizado ✓')};r.readAsDataURL(f)}
 });
-render();
+render();nvIniciar();
 })();
 </script>
 </body>
