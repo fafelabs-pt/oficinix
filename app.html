@@ -72,6 +72,18 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);bo
  header.top{margin-left:-210px;padding-left:226px}
  .toast{bottom:24px}
 }
+#arranque{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto}
+#arranque:empty{display:none}
+.arr{max-width:620px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px 0}
+.arr h2{font-size:1.4rem;margin:8px 0 4px}
+.ramos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:14px 0}
+.ramo{position:relative;border:2px solid var(--bd);background:var(--card);border-radius:var(--r);padding:14px 8px;font-weight:700;font-size:.9rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ramo span{font-size:2rem}.ramo.on{border-color:var(--cor);box-shadow:0 0 0 2px var(--cor) inset}
+.ramo.on:after{content:"✓";position:absolute;top:6px;right:8px;color:var(--cor);font-size:1.1rem}
+.arr .chip{padding:9px 13px}
+.arr .pe{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.arr .pe .btn{flex:1;padding:14px}.arr .pe .btn.gh{flex:0 0 auto}
+.arr .btn:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -82,6 +94,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);bo
 </header>
 <main id="view"></main>
 <nav class="bar" id="nav"></nav>
+<div id="arranque"></div>
 <div id="modal"></div>
 <div id="toast"></div>
 
@@ -119,7 +132,10 @@ function nvPull(r){if(!r||!(r.t>(S._t||0)))return;var R;try{R=JSON.parse(r.d)}ca
  R._t=r.t;S=R;NV.apl=true;save();NV.apl=false;if(!document.querySelector('#modal .modal'))render();
  falta.forEach(function(f){NV.ad.getFoto(f.id).then(function(img){if(img){f.img=img;NV.apl=true;save();NV.apl=false;if(!document.querySelector('#modal .modal'))render()}})});NV.estado='nuvem';nvInd()}
 function nvInd(){var e=document.getElementById('nvi');if(e)e.textContent=NV.estado==='nuvem'?'☁️ Dados guardados na nuvem':NV.estado==='a guardar'?'☁️ A guardar…':NV.estado==='sem ligação'?'⚠️ Sem ligação: guarda quando voltar a net':'Modo de teste: dados só neste aparelho'}
-function nvIniciar(){if(!(window.OX&&OX.ready&&OX.nuvem))return;OX.user().then(function(u){if(!u)return;return OX.nuvem(u.uid)}).then(function(ad){if(!ad)return;NV.ad=ad;return ad.get().then(function(r){if(r&&r.t>(S._t||0))nvPull(r);else{S._t=S._t||Date.now();nvEnviar()}ad.watch(function(r2){nvPull(r2)})})}).catch(function(){NV.estado='sem ligação';nvInd()})}
+function nvIniciar(){var teste=/[?&]demo/.test(location.search);
+ if(!(window.OX&&OX.ready&&OX.nuvem)){arranque();return}
+ if(!S.cfg.ativOk)arrEspera();
+ OX.user().then(function(u){if(!u)return null;return OX.nuvem(u.uid)}).then(function(ad){if(!ad){arranque();return}NV.ad=ad;return ad.get().then(function(r){if(r&&r.t>(S._t||0))nvPull(r);else{S._t=S._t||Date.now();nvEnviar()}ad.watch(function(r2){nvPull(r2)});arranque()})}).catch(function(){NV.estado='sem ligação';nvInd();if(teste||S._t)arranque();else{NV.ad=null;arrEspera(true)}})}
 function load(){
  try{var t=localStorage.getItem(KEY);if(t){var o=JSON.parse(t);o.cfg=Object.assign(clone(DEF.cfg),o.cfg||{});o.viat=o.viat||[];o.obras=o.obras||[];o.stock=o.stock||[];o.agenda=o.agenda||[];o.fb=o.fb||[];o.pub=Object.assign(clone(DEF.pub),o.pub||{});o.cfg.fat=Object.assign(clone(DEF.cfg.fat),o.cfg.fat||{});return o}}catch(e){mem=true}
  return clone(DEF);
@@ -179,7 +195,47 @@ addEventListener('online',net);addEventListener('offline',net);
 var TABS=[['painel','🏠','Painel'],['viaturas','🚗','Clientes'],['obras','🧾','Obras'],['agenda','📅','Agenda'],['mais','☰','Mais']];
 var SUB={stock:'Stock',pub:'Página pública',fat:'Faturação',op:'Opiniões',ferr:'Ferramentas',def:'Definições'};
 function nav(){var on=SUB[tab]?'mais':tab;$('#nav').innerHTML=TABS.map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(on===t[0]?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
-function render(){tema();nav();net();var v=$('#view');
+/* ── escolha inicial: ramos e especialidades ── */
+var ESPEC={mec:['Distribuição','Embraiagem','Ar condicionado','Pré-inspeção','Motos'],ele:['Motor de arranque','Híbridos e elétricos','Alarmes e som'],pin:['Bate-chapa','Reparação de riscos','Restauro de faróis'],lav:['Higienização de estofos','Lavagem de motor','Proteção cerâmica'],pne:['Equilibragem','Reparação de furos','Jantes'],vid:['Reparação de pára-brisas','Películas de proteção'],pos:['Café e conveniência','Ar e água'],sta:['Retomas','Financiamento'],reb:['Pronto-socorro','Transporte de viaturas']};
+var AR=null;
+function espDe(k){return ATIV[k][2].concat((ESPEC[k]||[]).map(function(n){return [n,'orçamento']}))}
+function arranque(editar){
+ if(S.cfg.ativOk&&!editar){AR=null;$('#arranque').innerHTML='';return}
+ var usado=editar||S.cfg.ativOk||S.viat.length>0;
+ AR={passo:1,editar:!!editar,ativ:usado?(S.cfg.ativ||[]).filter(function(k){return ATIV[k]}):[],esp:(S.cfg.espec||[]).slice(),outra:''};
+ arrHtml();$('#arranque').scrollTop=0;
+}
+function arrEspera(falhou){$('#arranque').innerHTML='<div class="arr" style="text-align:center;padding-top:30vh"><div style="font-size:2.6rem">'+(falhou?'📡':'⏳')+'</div><p><b>'+(falhou?'Sem ligação à sua conta':'A abrir a sua conta…')+'</b></p>'+(falhou?'<p class="mut">Ligue a internet e tente novamente.</p><button class="btn" data-a="arTentar">Tentar novamente</button>':'')+'</div>'}
+function arrHtml(){
+ var h='<div class="arr"><small>Passo '+AR.passo+' de 2</small><div class="bar2"><i style="width:'+(AR.passo*50)+'%"></i></div>';
+ if(AR.passo===1){
+  h+='<h2>👋 Qual é o seu ramo de atividade?</h2><p class="mut">Pode escolher um ou vários.</p><div class="ramos">'+Object.keys(ATIV).map(function(k){var on=AR.ativ.indexOf(k)>-1;return '<button class="ramo '+(on?'on':'')+'" data-a="arRamo" data-v="'+k+'" aria-pressed="'+on+'"><span>'+ATIV[k][0]+'</span>'+ATIV[k][1]+'</button>'}).join('')+'</div>'
+  +'<div class="pe">'+(AR.editar?'<button class="btn gh" data-a="arSair">Cancelar</button>':'')+'<button class="btn" data-a="arSeguir"'+(AR.ativ.length?'':' disabled')+'>'+(AR.ativ.length?'Continuar ('+AR.ativ.length+') →':'Escolha pelo menos um')+'</button></div>';
+ }else{
+  var conhecidas=[];
+  h+='<h2>🛠️ Quais são as suas especialidades?</h2><p class="mut">Toque nas que faz. Aparecem na sua página pública e pode mudar os preços depois.</p>'+AR.ativ.map(function(k){return '<div class="card"><b>'+ATIV[k][0]+' '+ATIV[k][1]+'</b><div class="row" style="margin-top:8px">'+espDe(k).map(function(x){conhecidas.push(x[0]);var on=AR.esp.indexOf(x[0])>-1;return '<button class="chip '+(on?'on':'')+'" data-a="arEsp" data-v="'+esc(x[0])+'" aria-pressed="'+on+'">'+esc(x[0])+'</button>'}).join('')+'</div></div>'}).join('');
+  var minhas=AR.esp.filter(function(n){return !Object.keys(ATIV).some(function(k){return espDe(k).some(function(x){return x[0]===n})})});
+  h+='<div class="card"><label for="ar_o" style="margin-top:0">Outra especialidade</label><div class="row" style="flex-wrap:nowrap"><input id="ar_o" maxlength="40" placeholder="Ex.: carros clássicos" value="'+esc(AR.outra)+'"><button class="btn sm" data-a="arOutra">Juntar</button></div>'+(minhas.length?'<div class="row" style="margin-top:8px">'+minhas.map(function(n){return '<button class="chip on" data-a="arEsp" data-v="'+esc(n)+'">'+esc(n)+' ✕</button>'}).join('')+'</div>':'')+'</div>'
+  +'<div class="pe"><button class="btn gh" data-a="arVoltar">← Voltar</button><button class="btn" data-a="arFim">'+(AR.editar?'Guardar ✓':'Começar a usar 🚀')+'</button></div>';
+ }
+ $('#arranque').innerHTML=h+'</div>';
+}
+function arrRedesenhar(){var e=$('#arranque'),y=e.scrollTop;arrHtml();e.scrollTop=y}
+function arrJuntar(){var e=$('#ar_o'),n=e?e.value.trim().replace(/\s+/g,' '):'';if(n&&!AR.esp.some(function(x){return x.toLowerCase()===n.toLowerCase()}))AR.esp.push(n);AR.outra=''}
+function arrGuardar(){
+ arrJuntar();
+ var validas=[],outras=[];
+ AR.esp.forEach(function(n){var x=null,outroRamo=false;Object.keys(ATIV).forEach(function(k){espDe(k).forEach(function(y){if(y[0]===n){if(AR.ativ.indexOf(k)>-1)x=y;else outroRamo=true}})});if(x)validas.push(x);else if(!outroRamo){x=[n,'orçamento'];outras.push(x)}});
+ var novos=validas.concat(outras);
+ var intactos=JSON.stringify(S.pub.servicos)===JSON.stringify(DEF.pub.servicos);
+ if(!novos.length&&intactos)AR.ativ.forEach(function(k){novos=novos.concat(ATIV[k][2])});
+ if(intactos)S.pub.servicos=[];
+ novos.forEach(function(x){if(!S.pub.servicos.some(function(y){return y.n===x[0]}))S.pub.servicos.push({n:x[0],p:x[1]})});
+ if(S.cfg.emoji==='🔧'||Object.keys(ATIV).some(function(k){return ATIV[k][0]===S.cfg.emoji}))S.cfg.emoji=ATIV[AR.ativ[0]][0];
+ S.cfg.ativ=AR.ativ.slice();S.cfg.espec=novos.length?AR.esp.filter(function(n){return novos.some(function(x){return x[0]===n})}):[];S.cfg.ativOk=true;
+ save();AR=null;$('#arranque').innerHTML='';render();scrollTo(0,0);toast('Tudo pronto ✓');
+}
+function render(){if(AR&&!AR.editar&&S.cfg.ativOk){AR=null;$('#arranque').innerHTML=''}tema();nav();net();var v=$('#view');
  v.innerHTML=(SUB[tab]?'<button class="btn gh sm" data-a="tab" data-v="mais" style="margin-bottom:8px">← Voltar</button>':'')+({painel:vPainel,viaturas:vViat,obras:vObras,agenda:vAgenda,mais:vMais,stock:vStock,pub:vPub,fat:vFat,op:vOp,ferr:vFerr,def:vDef})[tab]();
 }
 function modal(h){$('#modal').innerHTML='<div class="modal" data-a="bg"><div>'+h+'</div></div>'}
@@ -248,7 +304,7 @@ function vDef(){
  +'<label>Morada</label><input id="d_mor" value="'+esc(c.morada)+'">'
  +'<label>Logótipo (imagem, opcional)</label><input id="d_logo" type="file" accept="image/*">'
  +'<label>Cor da marca</label><div class="row">'+CORES.map(function(x){return '<button class="swatch '+(c.cor===x?'on':'')+'" data-a="cor" data-v="'+x+'" style="background:'+x+'" aria-label="cor"></button>'}).join('')+'<input type="color" id="d_cor" value="'+esc(c.cor)+'" style="width:44px;height:36px;padding:2px"></div></div>'
- +'<div class="card"><b>O que faz o meu negócio</b><p class="mut" style="margin:4px 0 8px">Escolha uma ou várias atividades. Pode ter oficina e lavagem, ou eletricidade e pintura, ao mesmo tempo.</p><div class="row" style="flex-wrap:wrap">'+Object.keys(ATIV).map(function(k){var on=(c.ativ||[]).indexOf(k)>-1;return '<button class="btn sm '+(on?'':'sec')+'" data-a="ativ" data-v="'+k+'" aria-pressed="'+on+'">'+ATIV[k][0]+' '+ATIV[k][1]+(on?' ✓':'')+'</button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn sm sec" data-a="ativSrv">➕ Juntar serviços sugeridos à página pública</button></div></div>'
+ +'<div class="card"><b>O que faz o meu negócio</b><p class="mut" style="margin:4px 0 8px">Escolha uma ou várias atividades. Pode ter oficina e lavagem, ou eletricidade e pintura, ao mesmo tempo.</p><div class="row" style="flex-wrap:wrap">'+Object.keys(ATIV).map(function(k){var on=(c.ativ||[]).indexOf(k)>-1;return '<button class="btn sm '+(on?'':'sec')+'" data-a="ativ" data-v="'+k+'" aria-pressed="'+on+'">'+ATIV[k][0]+' '+ATIV[k][1]+(on?' ✓':'')+'</button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn sm sec" data-a="ativSrv">➕ Juntar serviços sugeridos à página pública</button><button class="btn sm" data-a="arEditar">🛠️ Rever ramos e especialidades</button></div></div>'
  +'<div class="card"><b>Revisões</b><div class="two"><div><label>Intervalo padrão (meses)</label><input id="d_m" type="number" value="'+c.meses+'"></div><div><label>Intervalo padrão (km)</label><input id="d_k" type="number" value="'+c.km+'"></div><div><label>Avisar com (dias)</label><input id="d_ad" type="number" value="'+c.avisoDias+'"></div><div><label>Avisar com (km)</label><input id="d_ak" type="number" value="'+c.avisoKm+'"></div></div>'
  +'<label>Mensagem de lembrete</label><textarea id="d_msg" rows="4">'+esc(c.msg)+'</textarea><small>Pode usar: {cliente} {oficina} {viatura} {matricula} {quando} {data} {km}</small></div>'
  +fiscalForm()
@@ -506,6 +562,15 @@ function demo(){
 
 /* ── eventos ── */
 var ACOES={
+ arRamo:function(t){var i=AR.ativ.indexOf(t.dataset.v);if(i>-1)AR.ativ.splice(i,1);else AR.ativ.push(t.dataset.v);arrRedesenhar()},
+ arEsp:function(t){var i=AR.esp.indexOf(t.dataset.v);if(i>-1)AR.esp.splice(i,1);else AR.esp.push(t.dataset.v);arrRedesenhar()},
+ arOutra:function(){arrJuntar();arrRedesenhar()},
+ arSeguir:function(){if(!AR.ativ.length)return;AR.passo=2;arrHtml();$('#arranque').scrollTop=0},
+ arVoltar:function(){AR.passo=1;arrHtml();$('#arranque').scrollTop=0},
+ arSair:function(){AR=null;$('#arranque').innerHTML=''},
+ arFim:function(){arrGuardar()},
+ arEditar:function(){arranque(true)},
+ arTentar:function(){location.reload()},
  icsTodas:function(){var L=agAtivas();if(!L.length){toast('Sem marcações');return}baixarIcs('marcacoes-oficinix.ics',agIcs(L))},
  icsCopiar:function(){var L=agAtivas();if(!L.length){toast('Sem marcações');return}copiar(agIcs(L))},
  ficha:function(t){fichaViat(t.dataset.id)},
@@ -559,7 +624,7 @@ var ACOES={
  imp:function(){modal('<h2>Restaurar cópia</h2><p class="mut">Cole aqui o texto copiado antes. Isto substitui os dados atuais.</p><textarea id="i_t" rows="6"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="gImp">Restaurar</button><button class="btn gh" data-a="fechar">Cancelar</button></div>')},
  gImp:function(){try{var o=JSON.parse($('#i_t').value);if(!o||!Array.isArray(o.viat))throw 0;o.cfg=Object.assign(clone(DEF.cfg),o.cfg||{});o.obras=o.obras||[];o.stock=o.stock||[];o.agenda=o.agenda||[];o.fb=o.fb||[];o.pub=Object.assign(clone(DEF.pub),o.pub||{});o.cfg.fat=Object.assign(clone(DEF.cfg.fat),o.cfg.fat||{});S=o;save();fechar();render();toast('Restaurado ✓')}catch(x){toast('Esse texto não é uma cópia válida')}},
  reset:function(){modal('<h2>Apagar tudo?</h2><p>Isto apaga clientes, viaturas e definições deste aparelho. Não dá para desfazer.</p><div class="row"><button class="btn red" data-a="gReset">Sim, apagar</button><button class="btn gh" data-a="fechar">Cancelar</button></div>')},
- gReset:function(){S=clone(DEF);save();fechar();render();toast('Tudo apagado')}
+ gReset:function(){S=clone(DEF);save();fechar();render();toast('Tudo apagado');arranque()}
 };
 document.addEventListener('click',function(e){
  var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a;
@@ -569,6 +634,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){
  var id=e.target.id;
+ if(id==='ar_o'&&AR){AR.outra=e.target.value;return}
  if(e.target.dataset&&e.target.dataset.ed&&ED){edSet(e.target.dataset.ed,e.target.value);return}
  if(id==='busca'){busca=e.target.value;var p=e.target.selectionStart;render();var b=$('#busca');if(b){b.focus();try{b.setSelectionRange(p,p)}catch(x){}}return}
  if(id==='f_km'||id==='f_mi'){var km=$('#f_km'),mi=$('#f_mi');if(id==='f_km')mi.value=km.value===''?'':(+km.value*0.621371).toFixed(2);else km.value=mi.value===''?'':(+mi.value/0.621371).toFixed(2);return}
