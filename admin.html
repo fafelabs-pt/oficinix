@@ -21,7 +21,7 @@ function painel(eu){return Promise.all([db.collection('oxconfig').doc('oferta').
  var L=[];r[1].forEach(function(s){L.push(Object.assign({id:s.id},s.data()))});
  function ms(t){return t&&t.toMillis?t.toMillis():0}
  L.sort(function(a,b){return ms(b.pedido)-ms(a.pedido)||ms(b.criado)-ms(a.criado)});
- el('h3','👥 Contas ('+L.length+') · ativas: '+L.filter(function(x){return x.ate>Date.now()}).length);
+ el('h3','👥 Contas ('+L.length+') · ativas: '+L.filter(function(x){return x.id===eu||x.ate>Date.now()}).length);
  L.forEach(function(x){var k=el('div');k.className='c';el('b',x.nome||x.email,k);el('div',x.email,k);
   el('div',x.id===eu?'♾️ Administrador · acesso vitalício':x.ate>Date.now()?'✅ Ativa até '+new Date(x.ate).toLocaleDateString('pt-PT'):Date.now()-ms(x.criado)<7*DIA?'🎁 Em teste':'⛔ Sem subscrição',k);
   if(x.id===eu)return;
