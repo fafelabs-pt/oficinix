@@ -31,13 +31,13 @@
   }
   function configurada(){ var o = E.oferta; return !!(o && o.preco && o.mbway && o.whats) }
   function resta(){ return Math.ceil(DIAS - (Date.now() - (E.criado || ini)) / DIA) }
-  function ativa(){ return (E.ate || 0) > Date.now() }
+  function ativa(){ return !!E.adm || (E.ate || 0) > Date.now() }
   function acabou(){ return configurada() && !ativa() && resta() <= 0 }
   function pintar(){
     var m = document.querySelector('main'); if(!m) return;
     ['ox-faixa','ox-pagar'].forEach(function(i){ var v = document.getElementById(i); if(v) v.remove() });
     var r = resta(), d = Math.ceil(((E.ate || 0) - Date.now()) / DIA);
-    if(ativa() && d > 5) return;
+    if(E.adm || (ativa() && d > 5)) return;
     var b = el('div','margin:8px 12px;padding:10px 14px;border-radius:12px;background:#fff7f1;border:1px solid #fed7aa;color:#7c2d12;font-size:.9rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap');
     b.id = 'ox-faixa';
     b.appendChild(el('span','', ativa() ? '⏳ A subscrição termina em ' + d + (d === 1 ? ' dia.' : ' dias.') : r > 0 ? '🎁 Teste grátis: ainda tem ' + r + (r === 1 ? ' dia.' : ' dias.') : '⏰ O teste grátis terminou.'));
@@ -54,6 +54,8 @@
         d.collection('oxconfig').doc('oferta').onSnapshot(function(s){ E.oferta = s.exists ? s.data() : null; guardar() }, function(){});
         if(!u) return;
         uid = u.uid; if(E.uid !== uid) E = { oferta: E.oferta, uid: uid }; E.email = u.email || '';
+        // contas administradoras: acesso vitalício
+        d.collection('admins').doc(uid).onSnapshot(function(s){ if(!s.exists && s.metadata && s.metadata.fromCache) return; E.adm = s.exists; guardar() }, function(){});
         var ref = d.collection('oxsubs').doc(uid);
         ref.onSnapshot(function(s){
           if(!s.exists){ if(!s.metadata || !s.metadata.fromCache) ref.set({ email: E.email, nome: u.displayName || '', criado: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){}); return }

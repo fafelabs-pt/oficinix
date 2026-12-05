@@ -12,8 +12,8 @@ function bot(t,f,p){var b=el('button',t,p);b.onclick=f;return b}
 function falha(e){alert('Não foi possível: '+((e&&e.code)||'erro')+'. Confirme as regras do Firestore.')}
 function entrar(){v.className='c';v.textContent='';var e=campo('Email','',v,'email'),p=campo('Palavra-passe','',v,'password');bot('Entrar',function(){OX.entrar(e.value.trim(),p.value).then(abrir,function(x){alert(OX.erro(x))})})}
 function negado(u){v.className='c';v.textContent='';el('p','🔒 Esta conta ainda não é administradora.');el('p','No Firestore, crie a coleção «admins» com um documento cujo ID é:');el('b',u.uid);el('br');bot('Tentar novamente',abrir);bot('Sair',function(){OX.sair().then(entrar)}).className='s'}
-function abrir(){OX.user().then(function(u){if(!u)return entrar();return OX.db().then(function(d){db=d;return d.collection('admins').doc(u.uid).get().then(function(s){if(!s.exists)return negado(u);return painel()},function(){negado(u)})})}).catch(falha)}
-function painel(){return Promise.all([db.collection('oxconfig').doc('oferta').get(),db.collection('oxsubs').get()]).then(function(r){
+function abrir(){OX.user().then(function(u){if(!u)return entrar();return OX.db().then(function(d){db=d;return d.collection('admins').doc(u.uid).get().then(function(s){if(!s.exists)return negado(u);return painel(u.uid)},function(){negado(u)})})}).catch(falha)}
+function painel(eu){return Promise.all([db.collection('oxconfig').doc('oferta').get(),db.collection('oxsubs').get()]).then(function(r){
  v.className='';v.textContent='';var o=(r[0].exists&&r[0].data())||{};
  var c=el('div');c.className='c';el('b','💶 Oferta',c);el('br','',c);
  var p=campo('Preço mensal (ex.: 15 €)',o.preco,c),m=campo('Número MB WAY',o.mbway,c,'tel'),w=campo('Número WhatsApp',o.whats,c,'tel');
@@ -23,9 +23,10 @@ function painel(){return Promise.all([db.collection('oxconfig').doc('oferta').ge
  L.sort(function(a,b){return ms(b.pedido)-ms(a.pedido)||ms(b.criado)-ms(a.criado)});
  el('h3','👥 Contas ('+L.length+') · ativas: '+L.filter(function(x){return x.ate>Date.now()}).length);
  L.forEach(function(x){var k=el('div');k.className='c';el('b',x.nome||x.email,k);el('div',x.email,k);
-  el('div',x.ate>Date.now()?'✅ Ativa até '+new Date(x.ate).toLocaleDateString('pt-PT'):Date.now()-ms(x.criado)<7*DIA?'🎁 Em teste':'⛔ Sem subscrição',k);
+  el('div',x.id===eu?'♾️ Administrador · acesso vitalício':x.ate>Date.now()?'✅ Ativa até '+new Date(x.ate).toLocaleDateString('pt-PT'):Date.now()-ms(x.criado)<7*DIA?'🎁 Em teste':'⛔ Sem subscrição',k);
+  if(x.id===eu)return;
   if(x.pedido)el('div','💬 Carregou em enviar comprovativo a '+new Date(ms(x.pedido)).toLocaleString('pt-PT'),k);
-  function mudar(ate,q){if(confirm(q+' '+(x.email||'')+'?'))db.collection('oxsubs').doc(x.id).update({ate:ate}).then(painel,falha)}
+  function mudar(ate,q){if(confirm(q+' '+(x.email||'')+'?'))db.collection('oxsubs').doc(x.id).update({ate:ate}).then(function(){painel(eu)},falha)}
   bot('+30 dias',function(){mudar(Math.max(x.ate||0,Date.now())+30*DIA,'Ativar mais 30 dias a')},k);
   if(x.ate>Date.now())bot('Desativar',function(){mudar(0,'Desativar')},k).className='s';});
  bot('Sair',function(){OX.sair().then(entrar)}).className='s';
