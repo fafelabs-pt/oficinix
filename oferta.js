@@ -1,25 +1,67 @@
-/* Oferta da Oficinix: teste grátis + subscrição mensal.
-   Preencher «preco» (ex.: '15 €/mês') e «checkout» (link de compra, ex. Hotmart) quando estiverem definidos.
-   Enquanto «checkout» estiver vazio, a app nunca bloqueia: só mostra o aviso do teste. */
-window.OX_OFERTA = { dias: 7, preco: '', checkout: '' };
+/* Oferta da Oficinix: teste grátis de 7 dias + subscrição mensal por MB WAY, confirmada por WhatsApp.
+   O preço e os números preenchem-se em admin.html. Enquanto faltarem, a app nunca bloqueia. */
 (function(){
-  var O = window.OX_OFERTA, K = 'ox_teste_inicio';
-  function dia(){ return 864e5 }
-  var ini = null;
-  try { ini = +localStorage.getItem(K) || 0; if(!ini){ ini = Date.now(); localStorage.setItem(K, String(ini)); } } catch(e){ ini = Date.now(); }
-  var resta = Math.ceil(O.dias - (Date.now() - ini) / dia());
-  window.OX_TESTE = { resta: resta, acabou: resta <= 0 };
-  function pronto(){
-    var m = document.querySelector('main'); if(!m) return;
-    var b = document.createElement('div');
-    b.setAttribute('role','status');
-    b.style.cssText = 'margin:8px 12px;padding:10px 14px;border-radius:12px;background:#fff7f1;border:1px solid #fed7aa;color:#7c2d12;font-size:.9rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
-    var t = document.createElement('span');
-    t.textContent = resta > 0 ? ('🎁 Teste grátis: ainda tem ' + resta + (resta === 1 ? ' dia.' : ' dias.')) : '⏰ O teste grátis terminou.';
-    b.appendChild(t);
-    if(O.checkout){ var a = document.createElement('a'); a.href = O.checkout; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Subscrever' + (O.preco ? ' · ' + O.preco : ''); a.style.cssText = 'background:#e8590c;color:#fff;padding:7px 14px;border-radius:10px;font-weight:700;text-decoration:none'; b.appendChild(a); }
-    m.parentNode.insertBefore(b, m);
-    if(resta <= 0 && O.checkout){ var o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(20,33,61,.92);color:#fff;display:grid;place-items:center;padding:24px;text-align:center'; o.innerHTML = '<div style="max-width:380px"><h2 style="margin:0 0 8px">O seu teste terminou</h2><p>Para continuar a usar a Oficinix, subscreva o plano mensal. Os seus dados continuam guardados.</p></div>'; var c = a.cloneNode(true); c.style.display = 'inline-block'; o.firstChild.appendChild(c); document.body.appendChild(o); }
+  var DIAS = 7, DIA = 864e5, K = 'ox_teste_inicio', C = 'ox_sub';
+  var demo = /[?&]demo/.test(location.search);
+  function ler(k){ try { return JSON.parse(localStorage.getItem(k)) } catch(e){ return null } }
+  function gravar(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch(e){} }
+  var ini = ler(K); if(!ini){ ini = Date.now(); gravar(K, ini) }
+  var E = ler(C) || {}, uid = null, db = null;
+  if(demo) E = { oferta: E.oferta };
+  function el(tag, css, txt){ var x = document.createElement(tag); if(css) x.style.cssText = css; if(txt) x.textContent = txt; return x }
+  var BT = 'border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
+  function pagar(){
+    var o = E.oferta, f = el('div','position:fixed;inset:0;z-index:60;background:rgba(20,33,61,.94);color:#fff;display:grid;place-items:center;padding:20px;overflow:auto;text-align:center');
+    var c = el('div','max-width:380px'); f.appendChild(c);
+    c.appendChild(el('h2','margin:0 0 8px','💳 Subscrição Oficinix'));
+    c.appendChild(el('p','', o.preco + ' · 30 dias. Os seus dados continuam guardados.'));
+    c.appendChild(el('p','margin:14px 0 4px','1️⃣ Envie por MB WAY para'));
+    c.appendChild(el('p','font-size:1.7rem;font-weight:800;margin:0;user-select:all', o.mbway));
+    c.appendChild(el('p','margin:14px 0 8px','2️⃣ Envie o comprovativo por WhatsApp'));
+    var n = String(o.whats).replace(/\D/g,''); if(n.length === 9) n = '351' + n;
+    var w = el('a', BT + 'background:#25d366;color:#fff', '💬 Enviar comprovativo');
+    w.target = '_blank'; w.rel = 'noopener';
+    w.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Olá! Paguei a subscrição Oficinix (' + o.preco + ') por MB WAY.' + (E.email ? ' A minha conta: ' + E.email : ''));
+    w.onclick = function(){ if(db && uid) db.collection('oxsubs').doc(uid).update({ pedido: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){}) };
+    c.appendChild(w);
+    c.appendChild(el('p','font-size:.85rem;opacity:.85','A ativação é feita depois de confirmado o pagamento.'));
+    if(!acabou()){ var x = el('button', BT, 'Fechar'); x.onclick = function(){ f.remove() }; c.appendChild(x) }
+    else if(uid){ var s = el('button', BT, 'Terminar sessão'); s.onclick = function(){ OX.sair().then(function(){ location.href = 'index.html' }) }; c.appendChild(s) }
+    f.id = 'ox-pagar'; var v = document.getElementById('ox-pagar'); if(v) v.remove(); document.body.appendChild(f);
   }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pronto); else pronto();
+  function configurada(){ var o = E.oferta; return !!(o && o.preco && o.mbway && o.whats) }
+  function resta(){ return Math.ceil(DIAS - (Date.now() - (E.criado || ini)) / DIA) }
+  function ativa(){ return (E.ate || 0) > Date.now() }
+  function acabou(){ return configurada() && !ativa() && resta() <= 0 }
+  function pintar(){
+    var m = document.querySelector('main'); if(!m) return;
+    ['ox-faixa','ox-pagar'].forEach(function(i){ var v = document.getElementById(i); if(v) v.remove() });
+    var r = resta(), d = Math.ceil(((E.ate || 0) - Date.now()) / DIA);
+    if(ativa() && d > 5) return;
+    var b = el('div','margin:8px 12px;padding:10px 14px;border-radius:12px;background:#fff7f1;border:1px solid #fed7aa;color:#7c2d12;font-size:.9rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap');
+    b.id = 'ox-faixa';
+    b.appendChild(el('span','', ativa() ? '⏳ A subscrição termina em ' + d + (d === 1 ? ' dia.' : ' dias.') : r > 0 ? '🎁 Teste grátis: ainda tem ' + r + (r === 1 ? ' dia.' : ' dias.') : '⏰ O teste grátis terminou.'));
+    if(configurada()){ var a = el('button', BT + 'background:#e8590c;color:#fff', 'Subscrever · ' + E.oferta.preco); a.onclick = pagar; b.appendChild(a) }
+    m.parentNode.insertBefore(b, m);
+    if(acabou()) pagar();
+  }
+  function guardar(){ if(!demo) gravar(C, E); pintar() }
+  function ligar(){
+    if(!(window.OX && OX.ready)) return;
+    (demo ? Promise.resolve(null) : OX.user()).then(function(u){
+      return OX.db().then(function(d){
+        db = d;
+        d.collection('oxconfig').doc('oferta').onSnapshot(function(s){ E.oferta = s.exists ? s.data() : null; guardar() }, function(){});
+        if(!u) return;
+        uid = u.uid; if(E.uid !== uid) E = { oferta: E.oferta, uid: uid }; E.email = u.email || '';
+        var ref = d.collection('oxsubs').doc(uid);
+        ref.onSnapshot(function(s){
+          if(!s.exists){ if(!s.metadata || !s.metadata.fromCache) ref.set({ email: E.email, nome: u.displayName || '', criado: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){}); return }
+          var x = s.data(); E.ate = x.ate || 0; if(x.criado && x.criado.toMillis) E.criado = x.criado.toMillis(); guardar();
+        }, function(){});
+      });
+    }).catch(function(){});
+  }
+  function arrancar(){ pintar(); ligar() }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

@@ -2,7 +2,7 @@
 (function(){
   var cfg = window.OX_FIREBASE, ready = !!(cfg && cfg.apiKey) || !!window.OX_ADAPTER, auth = null, boot = null;
   var V = '10.12.2', B = 'https://cdn.jsdelivr.net/npm/firebase@' + V + '/';
-  function load(src){ return new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function(){ ko({code:'rede'}) }; document.head.appendChild(s); }); }
+  var lidos = {}; function load(src){ return lidos[src] || (lidos[src] = new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function(){ ko({code:'rede'}) }; document.head.appendChild(s); }).catch(function(e){ delete lidos[src]; throw e })) }
   var OX = window.OX = { ready: ready };
   OX.init = function(){
     if(!ready) return Promise.resolve(null);
@@ -24,6 +24,7 @@
       };
     });
   };
+  OX.db = function(){ if(window.OX_DB) return Promise.resolve(window.OX_DB); return OX.init().then(function(){ return load(B + 'firebase-firestore-compat.js') }).then(function(){ return firebase.firestore() }) };
   OX.user = function(){ if(window.OX_ADAPTER) return Promise.resolve({uid:'teste'}); return OX.init().then(function(a){ return a ? new Promise(function(r){ var off = a.onAuthStateChanged(function(u){ off(); r(u) }) }) : null }) };
   OX.entrar = function(e, p){ return OX.init().then(function(a){ return a.signInWithEmailAndPassword(e, p) }) };
   OX.criar = function(e, p, nome){ return OX.init().then(function(a){ return a.createUserWithEmailAndPassword(e, p) }).then(function(c){ return c.user.updateProfile({displayName: nome || ''}).then(function(){ return c }) }); };

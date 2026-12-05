@@ -1,12 +1,36 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
     // Oficinix: cada utilizador só lê e escreve os seus próprios dados
     match /oficinix/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       match /fotos/{fid} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
+    }
+    // Administradores: criados apenas na consola do Firebase
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+    // Preço e números de pagamento
+    match /oxconfig/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    // Subscrições: só o administrador define a validade («ate»)
+    match /oxsubs/{uid} {
+      allow read: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'nome', 'criado'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.criado == request.time;
+      allow update: if admin() || (request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pedido'])
+        && request.resource.data.pedido == request.time);
+      allow delete: if admin();
     }
     match /{document=**} {
       allow read, write: if false;

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Oficinix · Admin</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f7f9;color:#1d2330;max-width:560px;margin:0 auto;padding:16px}.c{background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}input,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #d0d5dd}input{width:100%;box-sizing:border-box;margin:4px 0 8px}button{background:#e8590c;color:#fff;border:0;font-weight:700;cursor:pointer;margin:6px 6px 0 0}button.s{background:#667085}</style></head>
+<body><h2>🛠️ Oficinix · Admin</h2><div id="v" class="c">A abrir…</div>
+<script src="firebase-config.js"></script><script src="auth.js"></script>
+<script>
+(function(){
+var v=document.getElementById('v'),db,DIA=864e5;
+function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;(p||v).appendChild(e);return e}
+function campo(r,val,p,tipo){el('label',r,p);var i=el('input','',p);i.type=tipo||'text';i.value=val||'';return i}
+function bot(t,f,p){var b=el('button',t,p);b.onclick=f;return b}
+function falha(e){alert('Não foi possível: '+((e&&e.code)||'erro')+'. Confirme as regras do Firestore.')}
+function entrar(){v.className='c';v.textContent='';var e=campo('Email','',v,'email'),p=campo('Palavra-passe','',v,'password');bot('Entrar',function(){OX.entrar(e.value.trim(),p.value).then(abrir,function(x){alert(OX.erro(x))})})}
+function negado(u){v.className='c';v.textContent='';el('p','🔒 Esta conta ainda não é administradora.');el('p','No Firestore, crie a coleção «admins» com um documento cujo ID é:');el('b',u.uid);el('br');bot('Tentar novamente',abrir);bot('Sair',function(){OX.sair().then(entrar)}).className='s'}
+function abrir(){OX.user().then(function(u){if(!u)return entrar();return OX.db().then(function(d){db=d;return d.collection('admins').doc(u.uid).get().then(function(s){if(!s.exists)return negado(u);return painel()},function(){negado(u)})})}).catch(falha)}
+function painel(){return Promise.all([db.collection('oxconfig').doc('oferta').get(),db.collection('oxsubs').get()]).then(function(r){
+ v.className='';v.textContent='';var o=(r[0].exists&&r[0].data())||{};
+ var c=el('div');c.className='c';el('b','💶 Oferta',c);el('br','',c);
+ var p=campo('Preço mensal (ex.: 15 €)',o.preco,c),m=campo('Número MB WAY',o.mbway,c,'tel'),w=campo('Número WhatsApp',o.whats,c,'tel');
+ bot('Guardar',function(){db.collection('oxconfig').doc('oferta').set({preco:p.value.trim(),mbway:m.value.trim(),whats:w.value.trim()}).then(function(){alert('Guardado ✓')},falha)},c);
+ var L=[];r[1].forEach(function(s){L.push(Object.assign({id:s.id},s.data()))});
+ function ms(t){return t&&t.toMillis?t.toMillis():0}
+ L.sort(function(a,b){return ms(b.pedido)-ms(a.pedido)||ms(b.criado)-ms(a.criado)});
+ el('h3','👥 Contas ('+L.length+') · ativas: '+L.filter(function(x){return x.ate>Date.now()}).length);
+ L.forEach(function(x){var k=el('div');k.className='c';el('b',x.nome||x.email,k);el('div',x.email,k);
+  el('div',x.ate>Date.now()?'✅ Ativa até '+new Date(x.ate).toLocaleDateString('pt-PT'):Date.now()-ms(x.criado)<7*DIA?'🎁 Em teste':'⛔ Sem subscrição',k);
+  if(x.pedido)el('div','💬 Carregou em enviar comprovativo a '+new Date(ms(x.pedido)).toLocaleString('pt-PT'),k);
+  function mudar(ate,q){if(confirm(q+' '+(x.email||'')+'?'))db.collection('oxsubs').doc(x.id).update({ate:ate}).then(painel,falha)}
+  bot('+30 dias',function(){mudar(Math.max(x.ate||0,Date.now())+30*DIA,'Ativar mais 30 dias a')},k);
+  if(x.ate>Date.now())bot('Desativar',function(){mudar(0,'Desativar')},k).className='s';});
+ bot('Sair',function(){OX.sair().then(entrar)}).className='s';
+},falha)}
+if(window.OX&&OX.ready)abrir();else v.textContent='Falta a configuração do Firebase.';
+})();
+</script></body></html>
