@@ -1,36 +1,63 @@
 <!DOCTYPE html>
-<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Oficinix · Admin</title>
-<style>body{font-family:system-ui,sans-serif;background:#f6f7f9;color:#1d2330;max-width:560px;margin:0 auto;padding:16px}.c{background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}input,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #d0d5dd}input{width:100%;box-sizing:border-box;margin:4px 0 8px}button{background:#e8590c;color:#fff;border:0;font-weight:700;cursor:pointer;margin:6px 6px 0 0}button.s{background:#667085}</style></head>
-<body><h2>🛠️ Oficinix · Admin</h2><div id="v" class="c">A abrir…</div>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Oficinix · Gestão</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f7f9;color:#1d2330;max-width:640px;margin:0 auto;padding:14px 14px 40px}.c{background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+input,textarea,button,select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #d0d5dd}input,textarea{width:100%;box-sizing:border-box;margin:4px 0 8px}label{font-size:.85rem;color:#667085}
+button{background:#e8590c;color:#fff;border:0;font-weight:700;cursor:pointer;margin:6px 6px 0 0;font-size:.9rem}button.s{background:#667085}button.r{background:#d92d20}button.g{background:#1f9d55}button.o{background:#fff;color:#e8590c;border:2px solid #e8590c}button.o.on{background:#e8590c;color:#fff}
+nav{display:flex;gap:4px;position:sticky;top:0;background:#f6f7f9;padding:6px 0}nav button{flex:1;margin:0;padding:10px 2px}.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gr .c{margin:0;text-align:center}.gr b{display:block;font-size:1.7rem}.gr{margin-bottom:12px}.bar{height:10px;border-radius:9px;background:#e4e7ec;overflow:hidden;display:flex}.bar i{display:block}</style></head>
+<body><h2>🛠️ Oficinix · Gestão</h2><div id="v" class="c">A abrir…</div>
 <script src="firebase-config.js"></script><script src="auth.js"></script>
 <script>
 (function(){
-var v=document.getElementById('v'),db,DIA=864e5;
-function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;(p||v).appendChild(e);return e}
-function campo(r,val,p,tipo){el('label',r,p);var i=el('input','',p);i.type=tipo||'text';i.value=val||'';return i}
-function bot(t,f,p){var b=el('button',t,p);b.onclick=f;return b}
-function falha(e){alert('Não foi possível: '+((e&&e.code)||'erro')+'. Confirme as regras do Firestore.')}
+var v=document.getElementById('v'),db,eu,DIA=864e5,aba='resumo',filtro='todas',busca='',aberta=null,O={},L=[],A={};
+function el(t,x,p,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;(p||v).appendChild(e);return e}
+function caixa(p){return el('div','',p,'c')}
+function campo(r,val,p,tipo){el('label',r,p);var i=el(tipo==='area'?'textarea':'input','',p);if(tipo!=='area')i.type=tipo||'text';i.value=val==null?'':val;return i}
+function bot(t,f,p,c){var b=el('button',t,p,c);b.onclick=f;return b}
+function falha(e){alert('Não foi possível: '+((e&&e.code)||'erro')+'. Confirme que publicou as regras novas do Firestore.')}
+function ms(t){return t&&t.toMillis?t.toMillis():(typeof t==='number'?t:0)}
+function dt(t){return new Date(t).toLocaleDateString('pt-PT')}
+function num(s){return parseFloat(String(s||'').replace(',','.').replace(/[^\d.]/g,''))||0}
+function eur(n){return n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'})}
+function dias(){return +O.dias>=0&&O.dias!==''&&O.dias!=null?+O.dias:7}
+var EST={admin:'♾️ Administrador',bloq:'🚫 Bloqueada',vital:'🎁 Acesso vitalício',ativa:'✅ Subscrição ativa',teste:'⏳ Em teste',sem:'⛔ Sem subscrição'};
+function estado(x){return A[x.id]?'admin':x.bloq?'bloq':x.vital?'vital':x.ate>Date.now()?'ativa':Date.now()-(ms(x.criado)||Date.now())<dias()*DIA?'teste':'sem'}
+function pagos(){var r=[];L.forEach(function(x){(x.pag||[]).forEach(function(p){r.push({d:p.d,v:p.v,x:x})})});return r.sort(function(a,b){return b.d-a.d})}
+function pendente(x){var u=(x.pag||[]).reduce(function(m,p){return Math.max(m,p.d)},0);return ms(x.pedido)>u&&['admin','vital'].indexOf(estado(x))<0&&Date.now()-ms(x.pedido)<30*DIA}
 function entrar(){v.className='c';v.textContent='';var e=campo('Email','',v,'email'),p=campo('Palavra-passe','',v,'password');bot('Entrar',function(){OX.entrar(e.value.trim(),p.value).then(abrir,function(x){alert(OX.erro(x))})})}
-function negado(u){v.className='c';v.textContent='';el('p','🔒 Esta conta ainda não é administradora.');el('p','No Firestore, crie a coleção «admins» com um documento cujo ID é:');el('b',u.uid);el('br');bot('Tentar novamente',abrir);bot('Sair',function(){OX.sair().then(entrar)}).className='s'}
-function abrir(){OX.user().then(function(u){if(!u)return entrar();return OX.db().then(function(d){db=d;return d.collection('admins').doc(u.uid).get().then(function(s){if(!s.exists)return negado(u);return painel(u.uid)},function(){negado(u)})})}).catch(falha)}
-function painel(eu){return Promise.all([db.collection('oxconfig').doc('oferta').get(),db.collection('oxsubs').get()]).then(function(r){
- v.className='';v.textContent='';var o=(r[0].exists&&r[0].data())||{};
- var c=el('div');c.className='c';el('b','💶 Oferta',c);el('br','',c);
- var p=campo('Preço mensal (ex.: 15 €)',o.preco,c),m=campo('Número MB WAY',o.mbway,c,'tel'),w=campo('Número WhatsApp',o.whats,c,'tel');
- bot('Guardar',function(){db.collection('oxconfig').doc('oferta').set({preco:p.value.trim(),mbway:m.value.trim(),whats:w.value.trim()}).then(function(){alert('Guardado ✓')},falha)},c);
- var L=[];r[1].forEach(function(s){L.push(Object.assign({id:s.id},s.data()))});
- function ms(t){return t&&t.toMillis?t.toMillis():0}
- L.sort(function(a,b){return ms(b.pedido)-ms(a.pedido)||ms(b.criado)-ms(a.criado)});
- el('h3','👥 Contas ('+L.length+') · ativas: '+L.filter(function(x){return x.id===eu||x.ate>Date.now()}).length);
- L.forEach(function(x){var k=el('div');k.className='c';el('b',x.nome||x.email,k);el('div',x.email,k);
-  el('div',x.id===eu?'♾️ Administrador · acesso vitalício':x.ate>Date.now()?'✅ Ativa até '+new Date(x.ate).toLocaleDateString('pt-PT'):Date.now()-ms(x.criado)<7*DIA?'🎁 Em teste':'⛔ Sem subscrição',k);
-  if(x.id===eu)return;
-  if(x.pedido)el('div','💬 Carregou em enviar comprovativo a '+new Date(ms(x.pedido)).toLocaleString('pt-PT'),k);
-  function mudar(ate,q){if(confirm(q+' '+(x.email||'')+'?'))db.collection('oxsubs').doc(x.id).update({ate:ate}).then(function(){painel(eu)},falha)}
-  bot('+30 dias',function(){mudar(Math.max(x.ate||0,Date.now())+30*DIA,'Ativar mais 30 dias a')},k);
-  if(x.ate>Date.now())bot('Desativar',function(){mudar(0,'Desativar')},k).className='s';});
- bot('Sair',function(){OX.sair().then(entrar)}).className='s';
-},falha)}
+function negado(u){v.className='c';v.textContent='';el('p','🔒 Esta conta não é administradora.');el('p','Código da conta:');el('b',u.uid);el('br');bot('Tentar novamente',abrir);bot('Sair',function(){OX.sair().then(entrar)},v,'s')}
+function abrir(){OX.user().then(function(u){if(!u)return entrar();eu=u.uid;return OX.db().then(function(d){db=d;return d.collection('admins').doc(eu).get().then(function(s){if(!s.exists)return negado(u);return carregar()},function(){negado(u)})})}).catch(falha)}
+function carregar(){return Promise.all([db.collection('oxconfig').doc('oferta').get(),db.collection('oxsubs').get(),db.collection('admins').get().catch(function(){return null})]).then(function(r){
+ O=(r[0].exists&&r[0].data())||{};L=[];r[1].forEach(function(s){L.push(Object.assign({id:s.id},s.data()))});A={};A[eu]=1;if(r[2])r[2].forEach(function(s){A[s.id]=1});
+ L.sort(function(a,b){return ms(b.criado)-ms(a.criado)});ver()},falha)}
+function mudar(x,dados,pergunta){if(pergunta&&!confirm(pergunta+'\n'+(x.email||x.id)))return;db.collection('oxsubs').doc(x.id).update(dados).then(carregar,falha)}
+function ativar(x,n){var s=prompt('Valor recebido em € (0 = oferta, sem pagamento):',n>31?'':String(num(O.preco)));if(s===null)return;var val=num(s),d={ate:Math.max(x.ate||0,Date.now())+n*DIA,bloq:false};if(val>0)d.pag=(x.pag||[]).concat([{d:Date.now(),v:val,n:n}]);mudar(x,d,'Ativar '+n+' dias'+(val?' e registar '+eur(val):'')+'?')}
+function ver(){v.className='';v.textContent='';var n=el('nav');[['resumo','📊 Resumo'],['contas','👥 Contas'],['pag','💶 Caixa'],['def','⚙️ Definir']].forEach(function(a){bot(a[1],function(){aba=a[0];aberta=null;ver()},n,'o'+(aba===a[0]?' on':''))});({resumo:vResumo,contas:vContas,pag:vPag,def:vDef})[aba]()}
+function ir(f){aba='contas';filtro=f;busca='';aberta=null;ver()}
+function vResumo(){var q={};L.forEach(function(x){var e=estado(x);q[e]=(q[e]||0)+1});var P=pagos(),h=new Date(),mes=P.filter(function(p){var d=new Date(p.d);return d.getMonth()===h.getMonth()&&d.getFullYear()===h.getFullYear()}).reduce(function(s,p){return s+p.v},0),pd=L.filter(pendente).length;
+ var g=el('div','',v,'gr');[['👥 Contas',L.length,'todas'],['✅ A pagar',q.ativa||0,'ativa'],['⏳ Em teste',q.teste||0,'teste'],['⛔ Sem subscrição',q.sem||0,'sem'],['💬 Comprovativos',pd,'pedido'],['💶 Este mês',eur(mes),null]].forEach(function(k){var c=caixa(g);el('b',String(k[1]),c);el('span',k[0],c);c.onclick=function(){if(k[2])ir(k[2]);else{aba='pag';ver()}}});
+ var c=caixa();el('b','Estado das contas',c);var b=el('div','',c,'bar'),cor={ativa:'#1f9d55',teste:'#e0a100',sem:'#98a2b3',bloq:'#d92d20',vital:'#7048e8',admin:'#1c7ed6'};Object.keys(cor).forEach(function(k){if(!q[k])return;var i=el('i','',b);i.style.cssText='background:'+cor[k]+';width:'+q[k]/L.length*100+'%'});Object.keys(cor).forEach(function(k){if(q[k])el('div',EST[k]+': '+q[k],c)});
+ el('p','Previsão mensal: '+eur((q.ativa||0)*num(O.preco)),c);bot('🔄 Atualizar',carregar);bot('Sair',function(){OX.sair().then(entrar)},v,'s')}
+function vContas(){var i=campo('🔍 Procurar por nome, email ou telefone',busca);var f=el('div');[['todas','Todas'],['pedido','💬 Pedidos'],['ativa','✅'],['teste','⏳'],['sem','⛔'],['bloq','🚫']].forEach(function(k){bot(k[1],function(){filtro=k[0];ver()},f,'o'+(filtro===k[0]?' on':''))});var lista=el('div');lista.style.marginTop='12px';
+ function desenhar(){lista.textContent='';var t=busca.toLowerCase(),R=L.filter(function(x){return(filtro==='todas'||(filtro==='pedido'?pendente(x):estado(x)===filtro))&&(!t||((x.nome||'')+' '+(x.email||'')+' '+(x.tel||'')).toLowerCase().indexOf(t)>-1)});if(!R.length)el('p','Sem contas aqui.',lista);R.forEach(function(x){conta(x,lista)})}
+ i.oninput=function(){busca=i.value;desenhar()};desenhar()}
+function conta(x,p){var c=caixa(p),e=estado(x),h=el('div','',c);el('b',(pendente(x)?'💬 ':'')+(x.nome||x.email||x.id),h);el('div',x.email,h);el('div',EST[e]+(e==='ativa'?' até '+dt(x.ate):''),h);h.style.cursor='pointer';
+ h.onclick=function(){aberta=aberta===x.id?null:x.id;ver()};if(aberta!==x.id){el('label','Toque para gerir ▾',h);return}
+ el('p','Registo: '+(ms(x.criado)?dt(ms(x.criado)):'—')+(ms(x.pedido)?' · Enviou comprovativo: '+new Date(ms(x.pedido)).toLocaleString('pt-PT'):''),c);
+ if(x.id!==eu){el('b','💳 Subscrição',c);el('br','',c);bot('+30 dias',function(){ativar(x,30)},c,'g');bot('+1 ano',function(){ativar(x,365)},c,'g');
+  bot(x.vital?'Retirar vitalício':'🎁 Vitalício',function(){mudar(x,{vital:!x.vital},x.vital?'Retirar o acesso vitalício?':'Dar acesso vitalício grátis?')},c);
+  if(x.ate>Date.now())bot('Cancelar subscrição',function(){mudar(x,{ate:0},'Cancelar a subscrição?')},c,'s');
+  el('p','',c);el('b','🔐 Permissões',c);el('br','',c);
+  if(!A[x.id])bot(x.bloq?'🔓 Desbloquear':'🚫 Bloquear',function(){mudar(x,{bloq:!x.bloq},x.bloq?'Desbloquear?':'Bloquear o acesso desta conta?')},c,x.bloq?'g':'r');
+  bot(A[x.id]?'Retirar admin':'⭐ Tornar admin',function(){if(!confirm((A[x.id]?'Retirar a administração a ':'Dar CONTROLO TOTAL (preços, contas e pagamentos) a ')+x.email+'?'))return;var r=db.collection('admins').doc(x.id);(A[x.id]?r.delete():r.set({nome:x.nome||x.email||''})).then(carregar,falha)},c,A[x.id]?'r':'s')}
+ el('p','',c);var t=campo('📱 Telemóvel',x.tel,c,'tel'),no=campo('📝 Apontamentos',x.notas,c,'area');bot('Guardar ficha',function(){mudar(x,{tel:t.value.trim(),notas:no.value.trim()})},c);
+ var n=String(x.tel||'').replace(/\D/g,'');if(n.length===9)n='351'+n;if(n)bot('💬 WhatsApp',function(){open('https://wa.me/'+n,'_blank','noopener')},c,'g');
+ bot('✉️ Email',function(){location.href='mailto:'+x.email},c,'s');bot('🔑 Repor palavra-passe',function(){if(confirm('Enviar email para repor a palavra-passe a '+x.email+'?'))OX.reset(x.email).then(function(){alert('Email enviado ✓')},falha)},c,'s');
+ (x.pag||[]).slice().reverse().forEach(function(q){var l=el('div','💶 '+dt(q.d)+' · '+eur(q.v)+' · '+q.n+' dias ',c);bot('Anular registo',function(){mudar(x,{pag:x.pag.filter(function(z){return z.d!==q.d})},'Anular este pagamento? A validade não muda.')},l,'s')})}
+function vPag(){var P=pagos(),M={};P.forEach(function(p){var k=new Date(p.d).toLocaleDateString('pt-PT',{month:'long',year:'numeric'});(M[k]=M[k]||[]).push(p)});var c=caixa();el('b','Total recebido: '+eur(P.reduce(function(s,p){return s+p.v},0)),c);if(!P.length)el('p','Os pagamentos aparecem aqui quando ativar uma conta com valor.',c);
+ Object.keys(M).forEach(function(k){var m=caixa();el('b',k+' · '+eur(M[k].reduce(function(s,p){return s+p.v},0)),m);M[k].forEach(function(p){el('div',dt(p.d)+' · '+(p.x.nome||p.x.email)+' · '+eur(p.v),m)})});
+ if(P.length)bot('📋 Copiar para o contabilista (CSV)',function(){navigator.clipboard.writeText('Data;Cliente;Email;Valor\n'+P.map(function(p){return[dt(p.d),String(p.x.nome||'').replace(/[;\n]/g,' ').replace(/^[=+\-@]/,"'$&"),p.x.email,String(p.v).replace('.',',')].join(';')}).join('\n')).then(function(){alert('Copiado ✓')},function(){alert('Não foi possível copiar.')})})}
+function vDef(){var c=caixa();var p=campo('Preço mensal (ex.: 12,50 €)',O.preco,c),m=campo('Número MB WAY',O.mbway,c,'tel'),w=campo('Número WhatsApp',O.whats,c,'tel'),d=campo('Dias de teste grátis',dias(),c,'number'),a=campo('📣 Aviso para todos os utilizadores (vazio = sem aviso)',O.aviso,c,'area');
+ bot('Guardar',function(){var n={preco:p.value.trim(),mbway:m.value.trim(),whats:w.value.trim(),dias:Math.max(0,parseInt(d.value,10)||0),aviso:a.value.trim().slice(0,300)};db.collection('oxconfig').doc('oferta').set(n).then(function(){O=n;alert('Guardado ✓')},falha)},c)}
 if(window.OX&&OX.ready)abrir();else v.textContent='Falta a configuração do Firebase.';
 })();
 </script></body></html>

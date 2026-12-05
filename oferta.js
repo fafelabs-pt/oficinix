@@ -30,14 +30,19 @@
     f.id = 'ox-pagar'; var v = document.getElementById('ox-pagar'); if(v) v.remove(); document.body.appendChild(f);
   }
   function configurada(){ var o = E.oferta; return !!(o && o.preco && o.mbway && o.whats) }
-  function resta(){ return Math.ceil(DIAS - (Date.now() - (E.criado || ini)) / DIA) }
-  function ativa(){ return !!E.adm || (E.ate || 0) > Date.now() }
+  function resta(){ var o = E.oferta, n = o && o.dias != null ? +o.dias : DIAS; return Math.ceil(n - (Date.now() - (E.criado || ini)) / DIA) }
+  function ativa(){ return !!(E.adm || E.vital) || (E.ate || 0) > Date.now() }
   function acabou(){ return configurada() && !ativa() && resta() <= 0 }
   function pintar(){
     var m = document.querySelector('main'); if(!m) return;
     ['ox-faixa','ox-pagar'].forEach(function(i){ var v = document.getElementById(i); if(v) v.remove() });
     var r = resta(), d = Math.ceil(((E.ate || 0) - Date.now()) / DIA);
-    if(E.adm || (ativa() && d > 5)) return;
+    var av = E.oferta && E.oferta.aviso, va = document.getElementById('ox-aviso'); if(va) va.remove();
+    if(av){ var q = el('div','margin:8px 12px;padding:10px 14px;border-radius:12px;background:#eef4ff;border:1px solid #bfd3ff;color:#14213d;font-size:.9rem', '📣 ' + av); q.id = 'ox-aviso'; m.parentNode.insertBefore(q, m) }
+    var vb = document.getElementById('ox-bloq'); if(vb) vb.remove();
+    if(E.bloq && !E.adm){ var z = el('div','position:fixed;inset:0;z-index:70;background:#14213d;color:#fff;display:grid;place-items:center;padding:24px;text-align:center'); z.id = 'ox-bloq'; var zc = el('div','max-width:360px'); z.appendChild(zc); zc.appendChild(el('h2','', '🚫 Acesso suspenso')); zc.appendChild(el('p','', 'Contacte a Oficinix para reativar a sua conta.'));
+      var zs = el('button', BT, 'Terminar sessão'); zs.onclick = function(){ OX.sair().then(function(){ location.href = 'index.html' }) }; zc.appendChild(zs); document.body.appendChild(z); return }
+    if(E.adm || E.vital || (ativa() && d > 5)) return;
     var b = el('div','margin:8px 12px;padding:10px 14px;border-radius:12px;background:#fff7f1;border:1px solid #fed7aa;color:#7c2d12;font-size:.9rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap');
     b.id = 'ox-faixa';
     b.appendChild(el('span','', ativa() ? '⏳ A subscrição termina em ' + d + (d === 1 ? ' dia.' : ' dias.') : r > 0 ? '🎁 Teste grátis: ainda tem ' + r + (r === 1 ? ' dia.' : ' dias.') : '⏰ O teste grátis terminou.'));
@@ -59,7 +64,7 @@
         var ref = d.collection('oxsubs').doc(uid);
         ref.onSnapshot(function(s){
           if(!s.exists){ if(!s.metadata || !s.metadata.fromCache) ref.set({ email: E.email, nome: u.displayName || '', criado: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){}); return }
-          var x = s.data(); E.ate = x.ate || 0; if(x.criado && x.criado.toMillis) E.criado = x.criado.toMillis(); guardar();
+          var x = s.data(); E.ate = x.ate || 0; E.vital = !!x.vital; E.bloq = !!x.bloq; if(x.criado && x.criado.toMillis) E.criado = x.criado.toMillis(); guardar();
         }, function(){});
       });
     }).catch(function(){});

@@ -4,16 +4,23 @@ service cloud.firestore {
     function admin() {
       return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    function suspensa(uid) {
+      return exists(/databases/$(database)/documents/oxsubs/$(uid))
+        && get(/databases/$(database)/documents/oxsubs/$(uid)).data.get('bloq', false) == true;
+    }
     // Oficinix: cada utilizador só lê e escreve os seus próprios dados
     match /oficinix/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid && !suspensa(uid);
       match /fotos/{fid} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if request.auth != null && request.auth.uid == uid && !suspensa(uid);
       }
     }
-    // Administradores: criados apenas na consola do Firebase
+    // Administradores: um admin pode dar ou retirar permissões a outros, nunca a si próprio
     match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      allow read: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if admin() && request.auth.uid != uid;
     }
     // Preço e números de pagamento
     match /oxconfig/{id} {
